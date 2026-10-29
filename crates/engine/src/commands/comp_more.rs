@@ -71,12 +71,9 @@ fn crop_to_layers(s: &mut Session, p: &Value) -> Result<Value> {
     crop(s, cid, [x0, y0, b[2].ceil() - x0, b[3].ceil() - y0], "Crop Comp to Selected Layer(s) Bounds")
 }
 
-/// Encode straight 8-bit RGBA as PNG.
+/// Encode straight 8-bit RGBA as PNG (rusty_png, with image's default settings).
 pub(crate) fn encode_png(rgba: &[u8], w: u32, h: u32) -> std::result::Result<Vec<u8>, String> {
-    use image::ImageEncoder;
-    let mut out = vec![];
-    image::codecs::png::PngEncoder::new(&mut out).write_image(rgba, w, h, image::ExtendedColorType::Rgba8).map_err(|e| e.to_string())?;
-    Ok(out)
+    effectcraft_picture::encode_png_rgba8(w, h, rgba)
 }
 
 /// Save Frame As ▸ File with `queue`: a Render Queue item for the current frame, from the Frame

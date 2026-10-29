@@ -35,6 +35,11 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }
 rayon = { workspace = true }
-image = { workspace = true }
+# PNG writing (rusty_png).
+effectcraft-picture = { workspace = true }
 web-time = { workspace = true }
 exr = { workspace = true }
+
+[dev-dependencies]
+# Rendered PNGs read back with image's own PNG decoder (an independent check).
+image = { workspace = true, features = ["png"] }

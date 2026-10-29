@@ -31,7 +31,7 @@ effectcraft-pdf = { workspace = true }
 effectcraft-raster = { workspace = true }
 effectcraft-time = { workspace = true }
 effectcraft-interchange = { workspace = true }
-image = { workspace = true }
-gif = { workspace = true }
+image = { workspace = true, features = ["png"] }
+rusty_gif = { workspace = true }
 exr = { workspace = true }
 rayon = { workspace = true }

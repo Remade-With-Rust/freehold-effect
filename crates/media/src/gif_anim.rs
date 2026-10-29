@@ -5,11 +5,9 @@
 //! delays), so uneven timing is kept exactly; [`Anim::frame_at`] looks the frame up by time.
 //! Animated WebP ([`crate::webp_anim`]) shares [`Anim`] and this decode path.
 
-use std::io::Cursor;
-
 use effectcraft_project::{AlphaMode, Footage, FootageKind};
 use effectcraft_time::{FrameRate, Tick};
-use image::{AnimationDecoder, DynamicImage, codecs::gif::GifDecoder};
+use image::DynamicImage;
 
 use crate::{MediaError, Result};
 
@@ -45,16 +43,9 @@ pub(crate) fn gcd(a: u32, b: u32) -> u32 {
 /// Describe an animated GIF as a movie. `None` for a GIF with fewer than two frames (a still) or
 /// one whose headers can't be read.
 pub(crate) fn probe(path: &str, bytes: &[u8]) -> Option<Footage> {
-    let mut dec = gif::DecodeOptions::new().read_info(Cursor::new(bytes)).ok()?;
-    let (width, height) = (u32::from(dec.width()), u32::from(dec.height()));
-    let mut delays: Vec<u32> = Vec::new();
-    while delays.len() < MAX_FRAMES {
-        match dec.next_frame_info() {
-            Ok(Some(f)) => delays.push(delay_cs(u32::from(f.delay))),
-            // The end, or a damaged tail: keep the frames before it.
-            _ => break,
-        }
-    }
+    // The frame headers (rusty_gif); the end, or a damaged tail, ends the list.
+    let (width, height, raw) = effectcraft_picture::gif_delays(bytes, MAX_FRAMES)?;
+    let delays: Vec<u32> = raw.iter().map(|&d| delay_cs(u32::from(d))).collect();
     if delays.len() < 2 || width == 0 || height == 0 {
         return None;
     }
@@ -93,10 +84,11 @@ impl Anim {
         if crate::webp_anim::is_webp(bytes) {
             return crate::webp_anim::load(bytes);
         }
-        let dec = GifDecoder::new(Cursor::new(bytes)).map_err(|e| MediaError::Decode(format!("GIF: {e}")))?;
+        // rusty_gif, composited as image's GifDecoder::into_frames did.
+        let dec = effectcraft_picture::GifFrames::new(bytes).map_err(|e| MediaError::Decode(format!("GIF: {e}")))?;
         let (mut frames, mut starts) = (Vec::new(), Vec::new());
         let (mut at, mut size) = (0i64, 0usize);
-        for frame in dec.into_frames() {
+        for frame in dec {
             let frame = match frame {
                 Ok(f) => f,
                 Err(e) if frames.is_empty() => return Err(MediaError::Decode(format!("GIF: {e}"))),
@@ -105,9 +97,8 @@ impl Anim {
                     break;
                 }
             };
-            let (numer, denom) = frame.delay().numer_denom_ms();
-            let cs = delay_cs(numer.checked_div(denom).unwrap_or(0) / 10);
-            let buf = frame.into_buffer();
+            let cs = delay_cs(frame.delay_ms / 10);
+            let buf = frame.image;
             size = size.saturating_add(buf.as_raw().len());
             if size > MAX_BYTES {
                 return Err(MediaError::Unsupported("GIF is too large to hold in memory".into()));
@@ -138,9 +129,9 @@ mod tests {
     fn gif(frames: &[([u8; 3], u16)]) -> Vec<u8> {
         let mut out = Vec::new();
         {
-            let mut enc = gif::Encoder::new(&mut out, 2, 2, &[]).unwrap();
+            let mut enc = rusty_gif::Encoder::new(&mut out, 2, 2, &[]).unwrap();
             for (rgb, delay) in frames {
-                let mut f = gif::Frame::from_rgb(2, 2, &rgb.repeat(4));
+                let mut f = rusty_gif::Frame::from_rgb(2, 2, &rgb.repeat(4));
                 f.delay = *delay;
                 enc.write_frame(&f).unwrap();
             }

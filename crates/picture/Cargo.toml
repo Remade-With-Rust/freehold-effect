@@ -1,0 +1,20 @@
+[package]
+name = "effectcraft-picture"
+description = "Pictures read and written with the Remade With Rust codecs: PNG (rusty_png), GIF (rusty_gif) and WebP (rusty_webp); other formats through image"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+image = { workspace = true }
+rusty_png = { workspace = true }
+rusty_gif = { workspace = true }
+rusty_webp = { workspace = true }
+
+[dev-dependencies]
+# image's own PNG, GIF and WebP codecs as the oracle the house decoders are checked against.
+image = { workspace = true, features = ["png", "gif", "webp"] }

@@ -1193,6 +1193,7 @@ version = "0.13.0"
 dependencies = [
  "effectcraft-engine",
  "effectcraft-host",
+ "effectcraft-picture",
  "effectcraft-script",
  "image",
  "serde_json",
@@ -1262,6 +1263,7 @@ dependencies = [
  "effectcraft-model",
  "effectcraft-path",
  "effectcraft-pdf",
+ "effectcraft-picture",
  "effectcraft-project",
  "effectcraft-psd",
  "effectcraft-raster",
@@ -1293,6 +1295,7 @@ dependencies = [
  "effectcraft-keyframe",
  "effectcraft-media",
  "effectcraft-opusenc",
+ "effectcraft-picture",
  "effectcraft-project",
  "effectcraft-raster",
  "effectcraft-render",
@@ -1304,10 +1307,10 @@ dependencies = [
  "filmcraft-opus",
  "filmcraft-prores",
  "filmcraft-vp9",
- "gif",
  "image",
  "log",
  "rayon",
+ "rusty_gif",
  "thiserror 2.0.21",
  "web-time",
 ]
@@ -1384,10 +1387,10 @@ dependencies = [
  "effectcraft-svg",
  "effectcraft-time",
  "exr",
- "gif",
  "image",
  "log",
  "rayon",
+ "rusty_gif",
  "serde_json",
 ]
 
@@ -1447,6 +1450,7 @@ dependencies = [
  "craft-docpath",
  "effectcraft-model",
  "effectcraft-pdf",
+ "effectcraft-picture",
  "effectcraft-project",
  "effectcraft-psd",
  "effectcraft-raster",
@@ -1460,10 +1464,10 @@ dependencies = [
  "filmcraft-isobmff",
  "filmcraft-media",
  "filmcraft-time",
- "gif",
  "image",
  "log",
  "rayon",
+ "rusty_gif",
  "serde_json",
  "symphonia",
  "thiserror 2.0.21",
@@ -1474,6 +1478,7 @@ name = "effectcraft-model"
 version = "0.13.0"
 dependencies = [
  "effectcraft-geom",
+ "effectcraft-picture",
  "image",
  "miniz_oxide 0.8.9",
  "serde",
@@ -1514,6 +1519,16 @@ dependencies = [
  "skrifa",
  "wasm-bindgen-test",
  "zune-jpeg",
+]
+
+[[package]]
+name = "effectcraft-picture"
+version = "0.13.0"
+dependencies = [
+ "image",
+ "rusty_gif",
+ "rusty_png",
+ "rusty_webp",
 ]
 
 [[package]]
@@ -1661,6 +1676,7 @@ dependencies = [
  "effectcraft-host",
  "effectcraft-keyframe",
  "effectcraft-path",
+ "effectcraft-picture",
  "effectcraft-project",
  "effectcraft-render",
  "effectcraft-text",
@@ -4578,6 +4594,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rusty_gif"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "393cffe2139880b3c292734369304553fcb7ebcf0621d3af43f99278fd549a29"
+dependencies = [
+ "weezl",
+]
+
+[[package]]
 name = "rusty_json_turbo"
 version = "0.3.2"
 source = "git+https://github.com/Remade-With-Rust/rusty_json_turbo?rev=fedea2aa8025f4d7fd4eb02ea6041fbbee4d4d34#fedea2aa8025f4d7fd4eb02ea6041fbbee4d4d34"
@@ -4594,6 +4619,30 @@ dependencies = [
 name = "rusty_json_turbo-accel"
 version = "0.3.2"
 source = "git+https://github.com/Remade-With-Rust/rusty_json_turbo?rev=fedea2aa8025f4d7fd4eb02ea6041fbbee4d4d34#fedea2aa8025f4d7fd4eb02ea6041fbbee4d4d34"
+
+[[package]]
+name = "rusty_png"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a05ed49d4601aea04f4e5ecbd0d04eb0e73f7c31ada849e7bf9e7b37eb23c05"
+dependencies = [
+ "bitflags 1.3.2",
+ "crc32fast",
+ "fdeflate",
+ "flate2",
+ "miniz_oxide 0.8.9",
+ "simd-adler32",
+]
+
+[[package]]
+name = "rusty_webp"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e798637336691aebf746f98a1adde4067490fd85bf29271666050bfb44c33211"
+dependencies = [
+ "byteorder-lite",
+ "quick-error 2.0.1",
+]
 
 [[package]]
 name = "ryu-js"

@@ -16,9 +16,9 @@ fn tmp(name: &str) -> String {
 fn animated_gif() -> Vec<u8> {
     let mut out = Vec::new();
     {
-        let mut enc = gif::Encoder::new(&mut out, 16, 16, &[]).unwrap();
+        let mut enc = rusty_gif::Encoder::new(&mut out, 16, 16, &[]).unwrap();
         for rgb in [[255u8, 0, 0], [0, 255, 0], [0, 0, 255]] {
-            let mut f = gif::Frame::from_rgb(16, 16, &rgb.repeat(256));
+            let mut f = rusty_gif::Frame::from_rgb(16, 16, &rgb.repeat(256));
             f.delay = 10;
             enc.write_frame(&f).unwrap();
         }

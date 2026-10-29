@@ -9,11 +9,9 @@
 //! every delay is a whole number of frames at (1000 / the greatest common divisor of the delays),
 //! so it is kept exactly. A still WebP (no animation flag, or a single frame) stays a still.
 
-use std::io::Cursor;
-
 use effectcraft_project::{AlphaMode, Footage, FootageKind};
 use effectcraft_time::{FrameRate, Tick};
-use image::{AnimationDecoder, DynamicImage, codecs::webp::WebPDecoder};
+use image::DynamicImage;
 
 use crate::gif_anim::{Anim, MAX_BYTES, MAX_FRAMES, gcd};
 use crate::{MediaError, Result};
@@ -156,9 +154,10 @@ pub(crate) fn load(bytes: &[u8]) -> Result<Anim> {
     if frame_bytes.saturating_mul(h.delays.len()) > MAX_BYTES {
         return Err(MediaError::Unsupported(format!("animated WebP of {} frames of {}×{} is too large to hold in memory", h.delays.len(), h.width, h.height)));
     }
-    let dec = WebPDecoder::new(Cursor::new(bytes)).map_err(|e| MediaError::Decode(format!("WebP: {e}")))?;
+    // rusty_webp composites each frame onto the canvas, as image's WebPDecoder::into_frames did.
+    let dec = effectcraft_picture::WebPFrames::new(bytes).map_err(|e| MediaError::Decode(format!("WebP: {e}")))?;
     let (mut frames, mut delays, mut size) = (Vec::new(), Vec::new(), 0usize);
-    for frame in dec.into_frames() {
+    for frame in dec {
         let frame = match frame {
             Ok(f) => f,
             Err(e) if frames.is_empty() => return Err(MediaError::Decode(format!("WebP: {e}"))),
@@ -167,9 +166,8 @@ pub(crate) fn load(bytes: &[u8]) -> Result<Anim> {
                 break;
             }
         };
-        let (numer, denom) = frame.delay().numer_denom_ms();
-        delays.push(numer.checked_div(denom).unwrap_or(0));
-        let buf = frame.into_buffer();
+        delays.push(frame.delay_ms);
+        let buf = frame.image;
         size = size.saturating_add(buf.as_raw().len());
         if size > MAX_BYTES {
             return Err(MediaError::Unsupported("animated WebP is too large to hold in memory".into()));

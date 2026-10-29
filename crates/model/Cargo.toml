@@ -14,5 +14,10 @@ effectcraft-geom = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
-image = { workspace = true }
+# Textures (effectcraft-picture).
+effectcraft-picture = { workspace = true }
 miniz_oxide = "0.8"
+
+[dev-dependencies]
+# FBX texture fixtures written with image's own PNG encoder.
+image = { workspace = true, features = ["png"] }

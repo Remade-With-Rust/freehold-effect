@@ -22,5 +22,8 @@ effectcraft-render = { workspace = true }
 effectcraft-gpu = { workspace = true }
 effectcraft-time = { workspace = true }
 serde_json = { workspace = true }
-image = { workspace = true }
 cpu-time = "1"
+
+[dev-dependencies]
+# Rendered PNGs read back with image's own PNG decoder (an independent check).
+image = { workspace = true, features = ["png"] }

@@ -346,7 +346,8 @@ fn write_still<W: std::io::Write + std::io::Seek>(
                 Channels::Rgb => (px.as_chunks::<4>().0.iter().flat_map(|p| [p[0], p[1], p[2]]).collect(), ExtendedColorType::Rgb8),
             };
             if fmt == OutputFormat::PngSequence {
-                image::codecs::png::PngEncoder::new(file).write_image(&data, w, h, ct).map_err(|e| ExportError::Encode(e.to_string()))
+                // rusty_png, with the settings image's PNG encoder used (fast deflate, adaptive filter).
+                effectcraft_picture::write_png(file, w, h, ct, &data).map_err(ExportError::Encode)
             } else {
                 // (the TIFF encoder needs Seek)
                 image::codecs::tiff::TiffEncoder::new(file).write_image(&data, w, h, ct).map_err(|e| ExportError::Encode(e.to_string()))
@@ -362,8 +363,9 @@ async fn gif_export(job: &Cx<'_>, comp: &Comp, w: u32, h: u32, st: &mut State<'_
     }
     let path = job.place(job.path, 1);
     let mut file = job.create(&path)?;
-    let mut enc = gif::Encoder::new(&mut file, w as u16, h as u16, &[]).map_err(|e| ExportError::Encode(e.to_string()))?;
-    enc.set_repeat(if job.output.gif_loop { gif::Repeat::Infinite } else { gif::Repeat::Finite(0) }).map_err(|e| ExportError::Encode(e.to_string()))?;
+    let mut enc = rusty_gif::Encoder::new(&mut file, w as u16, h as u16, &[]).map_err(|e| ExportError::Encode(e.to_string()))?;
+    enc.set_repeat(if job.output.gif_loop { rusty_gif::Repeat::Infinite } else { rusty_gif::Repeat::Finite(0) })
+        .map_err(|e| ExportError::Encode(e.to_string()))?;
     let rate = job.settings.rate(comp);
     // GIF delays are in 1/100 s: carry the rounding error so long animations keep their timing.
     let cs_per_frame = 100.0 * rate.den as f64 / rate.num as f64;
@@ -373,10 +375,10 @@ async fn gif_export(job: &Cx<'_>, comp: &Comp, w: u32, h: u32, st: &mut State<'_
     let mut i = 0;
     while i < st.total {
         let end = (i + batch).min(st.total);
-        let frames: Vec<gif::Frame<'static>> = job
+        let frames: Vec<rusty_gif::Frame<'static>> = job
             .frames(comp, (i..end).collect(), |_, img| {
                 let mut px = job.pixels(&img, comp, job.output.channels, w, h);
-                gif::Frame::from_rgba_speed(w as u16, h as u16, &mut px, 10)
+                rusty_gif::Frame::from_rgba_speed(w as u16, h as u16, &mut px, 10)
             })
             .await;
         for mut f in frames {
@@ -385,7 +387,7 @@ async fn gif_export(job: &Cx<'_>, comp: &Comp, w: u32, h: u32, st: &mut State<'_
             emitted += d;
             f.delay = d.min(u16::MAX as u64) as u16;
             if job.output.channels == Channels::Rgba {
-                f.dispose = gif::DisposalMethod::Background;
+                f.dispose = rusty_gif::DisposalMethod::Background;
             }
             enc.write_frame(&f).map_err(|e| ExportError::Encode(e.to_string()))?;
         }

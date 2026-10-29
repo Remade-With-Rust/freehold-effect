@@ -51,8 +51,6 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// Encode RGBA8 pixels as PNG (fast compression), downscaled so the longest side is at most
 /// `max_side` (0 = keep). Fully opaque images are written as RGB to save space.
 pub fn encode_png(w: u32, h: u32, rgba: Vec<u8>, max_side: u32) -> Result<Vec<u8>> {
-    use image::ImageEncoder;
-    use image::codecs::png::{CompressionType, FilterType, PngEncoder};
     let mut img = image::RgbaImage::from_raw(w, h, rgba).ok_or_else(|| Error::Other("bad image buffer".into()))?;
     if max_side > 0 && w.max(h) > max_side {
         let s = max_side as f64 / w.max(h) as f64;
@@ -61,13 +59,13 @@ pub fn encode_png(w: u32, h: u32, rgba: Vec<u8>, max_side: u32) -> Result<Vec<u8
     }
     let (w, h) = img.dimensions();
     let mut out = Vec::new();
-    let enc = PngEncoder::new_with_quality(&mut out, CompressionType::Fast, FilterType::Adaptive);
+    // rusty_png, fast deflate and the adaptive filter (what image's encoder was asked for).
     let raw = img.into_raw();
     let r = if raw.as_chunks::<4>().0.iter().all(|p| p[3] == 255) {
         let rgb: Vec<u8> = raw.as_chunks::<4>().0.iter().flat_map(|p| [p[0], p[1], p[2]]).collect();
-        enc.write_image(&rgb, w, h, image::ExtendedColorType::Rgb8)
+        effectcraft_picture::write_png(&mut out, w, h, image::ExtendedColorType::Rgb8, &rgb)
     } else {
-        enc.write_image(&raw, w, h, image::ExtendedColorType::Rgba8)
+        effectcraft_picture::write_png(&mut out, w, h, image::ExtendedColorType::Rgba8, &raw)
     };
     r.map_err(|e| Error::Other(format!("png: {e}")))?;
     Ok(out)
@@ -75,7 +73,7 @@ pub fn encode_png(w: u32, h: u32, rgba: Vec<u8>, max_side: u32) -> Result<Vec<u8
 
 /// Decode any PNG and re-encode it compressed and capped to `max_side`. Returns (png, w, h).
 pub fn recompress_png(bytes: &[u8], max_side: u32) -> Result<(Vec<u8>, u32, u32)> {
-    let img = image::load_from_memory(bytes).map_err(|e| Error::Other(format!("png: {e}")))?.to_rgba8();
+    let img = effectcraft_picture::load(bytes).map_err(|e| Error::Other(format!("png: {e}")))?.to_rgba8();
     let (w, h) = img.dimensions();
     let png = encode_png(w, h, img.into_raw(), max_side)?;
     let (w, h) = png_size(&png).unwrap_or((w, h));

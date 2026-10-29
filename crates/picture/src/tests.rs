@@ -1,0 +1,119 @@
+//! The house decoders against `image` 0.25's own (a dev-dependency with its PNG, GIF and WebP
+//! features on), on pictures made here.
+
+use std::io::Cursor;
+
+use image::{AnimationDecoder, DynamicImage, ExtendedColorType, ImageEncoder, ImageFormat, Limits, Rgba, RgbaImage};
+
+use super::*;
+
+fn gradient(w: u32, h: u32, alpha: bool) -> RgbaImage {
+    RgbaImage::from_fn(w, h, |x, y| {
+        Rgba([(x * 255 / w.max(1)) as u8, (y * 255 / h.max(1)) as u8, ((x ^ y) & 0xff) as u8, if alpha { ((x + y) % 256) as u8 } else { 255 }])
+    })
+}
+
+fn image_png(img: &DynamicImage) -> Vec<u8> {
+    let mut out = Vec::new();
+    img.write_to(&mut Cursor::new(&mut out), ImageFormat::Png).unwrap();
+    out
+}
+
+#[test]
+fn png_decodes_as_image_did_for_every_colour_type() {
+    let base = DynamicImage::ImageRgba8(gradient(37, 19, true));
+    for img in [
+        DynamicImage::ImageLuma8(base.to_luma8()),
+        DynamicImage::ImageLumaA8(base.to_luma_alpha8()),
+        DynamicImage::ImageRgb8(base.to_rgb8()),
+        base.clone(),
+        DynamicImage::ImageLuma16(base.to_luma16()),
+        DynamicImage::ImageRgb16(base.to_rgb16()),
+        DynamicImage::ImageRgba16(base.to_rgba16()),
+    ] {
+        let png = image_png(&img);
+        let ours = load(&png).unwrap();
+        let theirs = image::load_from_memory(&png).unwrap();
+        assert_eq!(ours.color(), theirs.color());
+        assert_eq!(ours.as_bytes(), theirs.as_bytes());
+        let h = header(&png, None).unwrap();
+        assert_eq!((h.width, h.height, h.has_alpha), (37, 19, theirs.color().has_alpha()));
+    }
+}
+
+#[test]
+fn png_written_with_image_settings_decodes_to_the_same_pixels() {
+    let img = gradient(64, 40, true);
+    let ours = encode_png_rgba8(64, 40, img.as_raw()).unwrap();
+    let mut theirs = Vec::new();
+    image::codecs::png::PngEncoder::new(&mut theirs).write_image(img.as_raw(), 64, 40, ExtendedColorType::Rgba8).unwrap();
+    assert_eq!(image::load_from_memory(&ours).unwrap().to_rgba8(), img);
+    assert_eq!(image::load_from_memory(&theirs).unwrap().to_rgba8(), img);
+    // 16-bit samples go out big-endian.
+    let deep = DynamicImage::ImageRgb16(DynamicImage::ImageRgba8(img).to_rgb16());
+    let png = encode_png(&deep).unwrap();
+    assert_eq!(image::load_from_memory(&png).unwrap(), deep);
+}
+
+#[test]
+fn a_png_over_the_memory_limit_is_refused() {
+    let png = image_png(&DynamicImage::ImageRgba8(gradient(64, 64, false)));
+    let mut limits = Limits::default();
+    limits.max_alloc = Some(1000);
+    assert!(decode(&png, None, &limits).is_err());
+    assert!(decode(&png, None, &Limits::default()).is_ok());
+}
+
+fn gif_of(frames: &[(u16, u16, u16, u16, [u8; 4], rusty_gif::DisposalMethod)]) -> Vec<u8> {
+    let mut out = Vec::new();
+    {
+        let mut enc = rusty_gif::Encoder::new(&mut out, 8, 6, &[]).unwrap();
+        for &(left, top, w, h, rgba, dispose) in frames {
+            let mut px = rgba.repeat(usize::from(w) * usize::from(h));
+            let mut f = rusty_gif::Frame::from_rgba_speed(w, h, &mut px, 10);
+            (f.left, f.top, f.delay, f.dispose) = (left, top, 7, dispose);
+            enc.write_frame(&f).unwrap();
+        }
+    }
+    out
+}
+
+#[test]
+fn gif_frames_composite_as_image_did() {
+    use rusty_gif::DisposalMethod::{Background, Keep, Previous};
+    let gif = gif_of(&[
+        (0, 0, 8, 6, [10, 20, 30, 255], Keep),
+        (2, 1, 3, 3, [200, 0, 0, 255], Background),
+        (1, 2, 4, 2, [0, 0, 0, 0], Previous),
+        (4, 0, 4, 4, [0, 200, 0, 255], Keep),
+    ]);
+    let theirs: Vec<_> = image::codecs::gif::GifDecoder::new(Cursor::new(&gif)).unwrap().into_frames().collect_frames().unwrap();
+    let ours: Vec<_> = GifFrames::new(&gif).unwrap().collect::<ImageResult<Vec<_>>>().unwrap();
+    assert_eq!(ours.len(), theirs.len());
+    for (a, b) in ours.iter().zip(&theirs) {
+        assert_eq!(&a.image, b.buffer());
+        assert_eq!(a.delay_ms, b.delay().numer_denom_ms().0 / b.delay().numer_denom_ms().1);
+    }
+    // A still read of a GIF is its first frame on the canvas.
+    assert_eq!(load(&gif).unwrap(), image::load_from_memory(&gif).unwrap());
+    assert_eq!(gif_delays(&gif, 100), Some((8, 6, vec![7; 4])));
+}
+
+#[test]
+fn webp_decodes_as_image_did() {
+    for alpha in [false, true] {
+        let img = gradient(31, 17, alpha);
+        let mut webp = Vec::new();
+        let (data, ct) = if alpha {
+            (img.as_raw().clone(), ExtendedColorType::Rgba8)
+        } else {
+            (DynamicImage::ImageRgba8(img.clone()).to_rgb8().into_raw(), ExtendedColorType::Rgb8)
+        };
+        image::codecs::webp::WebPEncoder::new_lossless(&mut webp).write_image(&data, 31, 17, ct).unwrap();
+        let ours = load(&webp).unwrap();
+        assert_eq!(ours, image::load_from_memory(&webp).unwrap());
+        assert_eq!(header(&webp, None).unwrap().has_alpha, alpha);
+        // A still WebP has no animation frames.
+        assert_eq!(WebPFrames::new(&webp).unwrap().count(), 0);
+    }
+}

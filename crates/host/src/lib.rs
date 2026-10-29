@@ -258,9 +258,9 @@ mod tests {
         let path = dir.join("anim.gif");
         let mut bytes = Vec::new();
         {
-            let mut enc = gif::Encoder::new(&mut bytes, 4, 4, &[]).unwrap();
+            let mut enc = rusty_gif::Encoder::new(&mut bytes, 4, 4, &[]).unwrap();
             for rgb in [[255u8, 0, 0], [0, 255, 0], [0, 0, 255]] {
-                let mut f = gif::Frame::from_rgb(4, 4, &rgb.repeat(16));
+                let mut f = rusty_gif::Frame::from_rgb(4, 4, &rgb.repeat(16));
                 f.delay = 10;
                 enc.write_frame(&f).unwrap();
             }

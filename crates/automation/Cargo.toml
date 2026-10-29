@@ -13,8 +13,12 @@ workspace = true
 effectcraft-engine = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+# PNG reading and writing through effectcraft-picture (rusty_png); image for resizing.
+effectcraft-picture = { workspace = true }
 image = { workspace = true }
 
 [dev-dependencies]
+# Rendered PNGs read back with image's own PNG decoder (an independent check).
+image = { workspace = true, features = ["png"] }
 effectcraft-script = { workspace = true }
 effectcraft-host = { workspace = true }

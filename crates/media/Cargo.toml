@@ -28,9 +28,15 @@ filmcraft-time = { workspace = true }
 # AIFF import (#1428): enables the aiff reader of filmcraft-codecs' symphonia.
 symphonia = { workspace = true }
 exr = { workspace = true }
-gif = { workspace = true }
-image = { workspace = true, features = ["gif", "webp", "tiff", "bmp", "exr", "tga", "hdr"] }
+# Stills: PNG, GIF and WebP through effectcraft-picture (Remade With Rust codecs); image for the rest.
+effectcraft-picture = { workspace = true }
+image = { workspace = true, features = ["tiff", "bmp", "exr", "tga", "hdr"] }
 rayon = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }
+
+[dev-dependencies]
+# Test fixtures written and read with image's own PNG, GIF and WebP codecs (an independent check).
+image = { workspace = true, features = ["png", "gif", "webp"] }
+rusty_gif = { workspace = true }

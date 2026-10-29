@@ -354,8 +354,8 @@ fn gif_roundtrip() {
     let om = OutputModule::for_format(OutputFormat::Gif);
     let path = d.join("anim.gif");
     run(&p, cid, &NoFootage, &om, &path);
-    let mut opts = gif::DecodeOptions::new();
-    opts.set_color_output(gif::ColorOutput::RGBA);
+    let mut opts = rusty_gif::DecodeOptions::new();
+    opts.set_color_output(rusty_gif::ColorOutput::RGBA);
     let mut dec = opts.read_info(std::fs::File::open(&path).expect("open")).expect("gif header");
     assert_eq!((dec.width() as u32, dec.height() as u32), (W, H));
     let mut k = 0;

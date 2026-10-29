@@ -29,12 +29,16 @@ log = { workspace = true }
 rayon = { workspace = true }
 web-time = { workspace = true }
 kurbo = { workspace = true }
-image = { workspace = true }
+# The ArtCraft mark and ScriptUI images (effectcraft-picture: PNG, GIF and WebP with the Remade
+# With Rust codecs; JPEG and the rest through image).
+effectcraft-picture = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 sys-locale = { workspace = true }
 
 [dev-dependencies]
+# Screenshots and rendered PNGs read and written with image's own PNG codec (an independent check).
+image = { workspace = true, features = ["png"] }
 egui_kittest = { workspace = true, features = ["eframe", "wgpu"] }
 pollster = "0.4"
 effectcraft-host = { workspace = true }

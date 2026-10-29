@@ -70,7 +70,7 @@ impl Texture {
     }
     /// Decode a PNG or JPEG.
     pub fn decode(bytes: &[u8]) -> Result<Texture> {
-        let img = image::load_from_memory(bytes).map_err(|e| perr(format!("image: {e}")))?.to_rgba32f();
+        let img = effectcraft_picture::load(bytes).map_err(|e| perr(format!("image: {e}")))?.to_rgba32f();
         let (w, h) = (img.width(), img.height());
         let data = img.pixels().map(|p| p.0).collect();
         Ok(Texture { width: w, height: h, data, wrap: [Wrap::Repeat; 2] })

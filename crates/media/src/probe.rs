@@ -204,19 +204,17 @@ pub(crate) fn still_footage(path: &str, w: u32, h: u32, fmt: image::ImageFormat,
 }
 
 fn probe_still_bytes(path: &str, bytes: &[u8], fmt: image::ImageFormat) -> Result<Footage> {
-    use image::ImageDecoder;
     if fmt == image::ImageFormat::OpenExr
         && let Some(why) = crate::exr_channels::unsupported_compression(bytes)
     {
         return Err(MediaError::Decode(format!("{path}: {why}")));
     }
-    let reader = image::ImageReader::with_format(std::io::Cursor::new(bytes), fmt);
-    let (w, h, has_alpha) = match reader.into_decoder() {
-        Ok(mut dec) => {
+    // PNG, GIF and WebP headers are read by the Remade With Rust codecs, the rest by image.
+    let (w, h, has_alpha) = match effectcraft_picture::header(bytes, Some(fmt)) {
+        Ok(hd) => {
             // The size as displayed: an Exif orientation of a quarter turn swaps the sides.
-            let (w, h) = dec.dimensions();
-            let (w, h) = if swaps_sides(dec.orientation().unwrap_or(Orientation::NoTransforms)) { (h, w) } else { (w, h) };
-            (w, h, dec.color_type().has_alpha())
+            let (w, h) = if swaps_sides(hd.orientation) { (hd.height, hd.width) } else { (hd.width, hd.height) };
+            (w, h, hd.has_alpha)
         }
         Err(e) => {
             // A multi-layer OpenEXR file without an unnamed RGB layer.
@@ -236,18 +234,10 @@ pub(crate) fn swaps_sides(o: Orientation) -> bool {
 /// Decode a still the way it is meant to be seen: its Exif orientation (a camera held sideways, a
 /// mirrored scan) is applied to the pixels, as image viewers do. A file without
 /// the tag, or with a broken one, decodes as stored. `fmt`: the format when the file's extension
-/// decides it (Targa has no signature to guess from), else guessed from the bytes.
+/// decides it (Targa has no signature to guess from), else guessed from the bytes. PNG, GIF and
+/// WebP are decoded by the Remade With Rust codecs (effectcraft-picture), the rest by image.
 pub(crate) fn load_oriented(bytes: &[u8], fmt: Option<image::ImageFormat>) -> image::ImageResult<image::DynamicImage> {
-    use image::ImageDecoder;
-    let reader = match fmt {
-        Some(fmt) => image::ImageReader::with_format(std::io::Cursor::new(bytes), fmt),
-        None => image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format()?,
-    };
-    let mut dec = reader.into_decoder()?;
-    let orientation = dec.orientation().unwrap_or(Orientation::NoTransforms);
-    let mut img = image::DynamicImage::from_decoder(dec)?;
-    img.apply_orientation(orientation);
-    Ok(img)
+    effectcraft_picture::decode_oriented(bytes, fmt)
 }
 
 /// The rotation an MP4/MOV movie is shown with (a phone held upright records sideways frames and
