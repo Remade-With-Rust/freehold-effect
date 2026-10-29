@@ -20,6 +20,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+rusty_alloc-api = { workspace = true }
 effectcraft-host = { workspace = true }
 effectcraft-gpu = { workspace = true }
 effectcraft-media = { workspace = true }

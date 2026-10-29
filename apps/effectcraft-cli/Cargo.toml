@@ -13,6 +13,7 @@ name = "effectcraft-cli"
 path = "src/main.rs"
 
 [dependencies]
+rusty_alloc-api = { workspace = true }
 effectcraft-engine = { workspace = true }
 effectcraft-host = { workspace = true }
 effectcraft-automation = { workspace = true }
