@@ -72,12 +72,18 @@ tiny-skia = { version = "0.12", default-features = false, features = ["std", "si
 skrifa = { version = "0.44", default-features = false, features = ["std"] }
 harfrust = { version = "0.12", default-features = false, features = ["std"] }
 exr = "1.74"
-# PNG, GIF and WebP are read and written by the Remade With Rust codecs below, through
-# effectcraft-picture; `image` keeps JPEG, TIFF, BMP, TGA, OpenEXR and HDR and the pixel container.
+# PNG, JPEG, GIF and WebP are read and written by the Remade With Rust codecs below, through
+# effectcraft-picture; `image` keeps TIFF, BMP, TGA, OpenEXR and HDR and the pixel container, and
+# its JPEG decoder (zune-jpeg) only for JPEGs with damaged data, which rusty_jpeg refuses and
+# zune-jpeg still shows.
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
-# Remade With Rust picture codecs (pure Rust, MIT OR Apache-2.0): rusty_png has image-png 0.17's
-# API, rusty_gif gif 0.14's (its quantizer is new), rusty_webp image-webp 0.2's.
+# Remade With Rust picture codecs (pure Rust): rusty_png has image-png 0.17's API, rusty_gif gif
+# 0.14's (its quantizer is new), rusty_webp image-webp 0.2's (all MIT OR Apache-2.0). rusty_jpeg
+# is jpeg-decoder + jpeg-encoder in one crate, (MIT OR Apache-2.0) AND IJG: NOTICE carries the IJG
+# acknowledgement. 0.4.7 for its decode speed (Remade-With-Rust/remade_ffmpeg_rs#48) and its
+# ColorTransform::None fix.
 rusty_png = "0.3.2"
+rusty_jpeg = "0.4.7"
 rusty_gif = "0.1.2"
 rusty_webp = "0.1.3"
 

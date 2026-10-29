@@ -17,7 +17,9 @@ effectcraft-text = { workspace = true }
 miniz_oxide = "0.8"
 # Embedded TrueType / OpenType font programs (MIT OR Apache-2.0).
 skrifa = { workspace = true }
-# DCT (JPEG) images (MIT OR Apache-2.0 OR Zlib; pure Rust).
+# DCT (JPEG) images: rusty_jpeg through effectcraft-picture, and zune-jpeg (MIT OR Apache-2.0 OR
+# Zlib; pure Rust) only for the damaged ones rusty_jpeg refuses.
+effectcraft-picture = { workspace = true }
 zune-jpeg = "0.5"
 
 [dev-dependencies]

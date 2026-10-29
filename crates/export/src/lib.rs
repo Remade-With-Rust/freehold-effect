@@ -334,9 +334,9 @@ fn write_still<W: std::io::Write + std::io::Seek>(
         OutputFormat::JpegSequence => {
             let px = cx.pixels(img, comp, if channels == Channels::Alpha { Channels::Alpha } else { Channels::Rgb }, w, h);
             let rgb: Vec<u8> = px.as_chunks::<4>().0.iter().flat_map(|p| [p[0], p[1], p[2]]).collect();
-            image::codecs::jpeg::JpegEncoder::new_with_quality(file, quality.clamp(1, 100))
-                .write_image(&rgb, w, h, ExtendedColorType::Rgb8)
-                .map_err(|e| ExportError::Encode(e.to_string()))
+            // rusty_jpeg, baseline 4:4:4 as image's encoder wrote it.
+            let jpeg = effectcraft_picture::encode_jpeg_rgb8(w, h, &rgb, quality).map_err(ExportError::Encode)?;
+            file.write_all(&jpeg).map_err(|e| ExportError::Encode(e.to_string()))
         }
         OutputFormat::PngSequence | OutputFormat::TiffSequence => {
             let px = cx.pixels(img, comp, channels, w, h);

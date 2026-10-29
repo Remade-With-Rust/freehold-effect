@@ -117,3 +117,58 @@ fn webp_decodes_as_image_did() {
         assert_eq!(WebPFrames::new(&webp).unwrap().count(), 0);
     }
 }
+
+fn jpeg_of(img: &RgbaImage, quality: u8) -> Vec<u8> {
+    let rgb = DynamicImage::ImageRgba8(img.clone()).to_rgb8();
+    let mut out = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, quality).encode_image(&rgb).unwrap();
+    out
+}
+
+#[test]
+fn jpeg_decodes_within_three_levels_of_image() {
+    let jpeg = jpeg_of(&gradient(64, 40, false), 90);
+    let ours = load(&jpeg).unwrap();
+    let theirs = image::load_from_memory(&jpeg).unwrap();
+    assert_eq!(ours.color(), theirs.color());
+    assert_eq!((ours.width(), ours.height()), (64, 40));
+    let worst = ours.as_bytes().iter().zip(theirs.as_bytes()).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
+    assert!(worst <= 3, "{worst}");
+    let h = header(&jpeg, None).unwrap();
+    assert_eq!((h.width, h.height, h.has_alpha), (64, 40, false));
+}
+
+#[test]
+fn a_jpeg_missing_its_end_marker_still_opens() {
+    let jpeg = jpeg_of(&gradient(32, 32, false), 80);
+    let cut = &jpeg[..jpeg.len() - 2];
+    assert_eq!(load(cut).unwrap().as_bytes(), load(&jpeg).unwrap().as_bytes());
+}
+
+#[test]
+fn a_jpeg_with_damaged_data_falls_back_to_zune() {
+    let mut jpeg = jpeg_of(&gradient(64, 64, false), 85);
+    // Flip bits in the middle of the entropy-coded data.
+    let at = jpeg.len() * 2 / 3;
+    for b in &mut jpeg[at..at + 16] {
+        *b ^= 0x5a;
+    }
+    let refused = matches!(decode_jpeg(&jpeg, None), Err(JpegError { concealable: true, .. }));
+    match (load(&jpeg), image::load_from_memory(&jpeg)) {
+        // What rusty_jpeg refuses decodes exactly as image (zune-jpeg) decodes it.
+        (Ok(ours), Ok(theirs)) if refused => assert_eq!(ours, theirs),
+        // Damage rusty_jpeg accepts decodes on its own, at the same size.
+        (Ok(ours), Ok(theirs)) => assert_eq!((ours.width(), ours.height()), (theirs.width(), theirs.height())),
+        (ours, theirs) => assert_eq!(ours.is_ok(), theirs.is_ok()),
+    }
+}
+
+#[test]
+fn jpeg_encode_round_trips() {
+    let img = DynamicImage::ImageRgba8(gradient(48, 32, false)).to_rgb8();
+    let jpeg = encode_jpeg_rgb8(48, 32, img.as_raw(), 95).unwrap();
+    let back = image::load_from_memory(&jpeg).unwrap().to_rgb8();
+    let worst = back.as_raw().iter().zip(img.as_raw()).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
+    assert!(worst < 40, "{worst}");
+    assert!(encode_jpeg_rgb8(48, 32, &img.as_raw()[1..], 95).is_err());
+}

@@ -1,12 +1,17 @@
-//! Reading and writing pictures with the Remade With Rust codecs: PNG with `rusty_png`, GIF with
-//! `rusty_gif` and WebP with `rusty_webp`. Every crate that decodes a still (footage, smart
-//! objects, 3D model textures, ScriptUI images, screenshots) or writes a PNG comes through here.
+//! Reading and writing pictures with the Remade With Rust codecs: PNG with `rusty_png`, JPEG with
+//! `rusty_jpeg`, GIF with `rusty_gif` and WebP with `rusty_webp`. Every crate that decodes a still
+//! (footage, smart objects, 3D model textures, ScriptUI images, screenshots, PDF images) or writes
+//! a PNG or JPEG comes through here.
 //!
 //! `image` stays as the pixel container (`DynamicImage`), for resizing, and for the formats no
-//! house codec covers (JPEG, TIFF, BMP, TGA, OpenEXR, HDR). Decoding returns what `image` 0.25's
-//! own decoders returned (the same `DynamicImage` variant: 16-bit PNGs stay 16-bit, a WebP
-//! without alpha is RGB, a GIF is its first frame on the full canvas), honours the same
-//! `image::Limits` and reads the same Exif orientation, so everything downstream is unchanged.
+//! house codec covers (TIFF, BMP, TGA, OpenEXR, HDR). Decoding returns what `image` 0.25's own
+//! decoders returned (the same `DynamicImage` variant: 16-bit PNGs stay 16-bit, a WebP without
+//! alpha is RGB, a JPEG is grey or RGB, a GIF is its first frame on the full canvas), honours the
+//! same `image::Limits` and reads the same Exif orientation, so everything downstream is
+//! unchanged. JPEG pixels differ from `image`'s (zune-jpeg) by a few levels: the two decoders round
+//! the IDCT and the chroma upsampling differently. A JPEG whose entropy-coded data is damaged,
+//! which rusty_jpeg refuses, still goes to zune-jpeg (through `image`), which conceals the damage
+//! and shows the picture as before.
 //!
 //! Layer 0: depends on no other EffectCraft crate. Builds for `wasm32-unknown-unknown`.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -93,7 +98,6 @@ fn reader(data: &[u8], fmt: ImageFormat) -> image::ImageReader<Cursor<&[u8]>> {
 
 /// The header of a picture: size, orientation and alpha (what `image`'s decoders reported).
 pub fn header(data: &[u8], fmt: Option<ImageFormat>) -> ImageResult<Header> {
-    use image::ImageDecoder;
     let fmt = format_of(data, fmt)?;
     match fmt {
         ImageFormat::Png => {
@@ -114,13 +118,20 @@ pub fn header(data: &[u8], fmt: Option<ImageFormat>) -> ImageResult<Header> {
             let exif = dec.exif_metadata().map_err(webp_err)?;
             Ok(Header { width, height, orientation: orientation_of(exif.as_deref()), has_alpha })
         }
-        _ => {
-            let mut dec = reader(data, fmt).into_decoder()?;
-            let (width, height) = dec.dimensions();
-            let orientation = dec.orientation().unwrap_or(Orientation::NoTransforms);
-            Ok(Header { width, height, orientation, has_alpha: dec.color_type().has_alpha() })
-        }
+        ImageFormat::Jpeg => match jpeg_header(data) {
+            Some(h) => h,
+            None => image_header(data, fmt),
+        },
+        _ => image_header(data, fmt),
     }
+}
+
+fn image_header(data: &[u8], fmt: ImageFormat) -> ImageResult<Header> {
+    use image::ImageDecoder;
+    let mut dec = reader(data, fmt).into_decoder()?;
+    let (width, height) = dec.dimensions();
+    let orientation = dec.orientation().unwrap_or(Orientation::NoTransforms);
+    Ok(Header { width, height, orientation, has_alpha: dec.color_type().has_alpha() })
 }
 
 /// Decodes a picture within `limits` (as `image::ImageReader::limits` applied them), as stored:
@@ -149,20 +160,28 @@ pub fn decode_oriented(data: &[u8], fmt: Option<ImageFormat>) -> ImageResult<Dyn
 }
 
 fn decode_with_orientation(data: &[u8], fmt: Option<ImageFormat>, limits: &Limits) -> ImageResult<(DynamicImage, Orientation)> {
-    use image::ImageDecoder;
     let fmt = format_of(data, fmt)?;
     match fmt {
         ImageFormat::Png => decode_png(data, limits),
         ImageFormat::Gif => decode_gif(data, limits).map(|img| (img, Orientation::NoTransforms)),
         ImageFormat::WebP => decode_webp(data, limits),
-        _ => {
-            let mut r = reader(data, fmt);
-            r.limits(limits.clone());
-            let mut dec = r.into_decoder()?;
-            let orientation = dec.orientation().unwrap_or(Orientation::NoTransforms);
-            Ok((DynamicImage::from_decoder(dec)?, orientation))
-        }
+        ImageFormat::Jpeg => match jpeg(data, limits, None) {
+            Ok(j) => Ok((j.to_dynamic()?, j.orientation)),
+            // Damaged entropy-coded data: zune-jpeg, as before.
+            Err(e) if e.concealable => image_decode(data, fmt, limits),
+            Err(e) => Err(e.error),
+        },
+        _ => image_decode(data, fmt, limits),
     }
+}
+
+fn image_decode(data: &[u8], fmt: ImageFormat, limits: &Limits) -> ImageResult<(DynamicImage, Orientation)> {
+    use image::ImageDecoder;
+    let mut r = reader(data, fmt);
+    r.limits(limits.clone());
+    let mut dec = r.into_decoder()?;
+    let orientation = dec.orientation().unwrap_or(Orientation::NoTransforms);
+    Ok((DynamicImage::from_decoder(dec)?, orientation))
 }
 
 fn png_reader<'a>(data: &'a [u8], limits: &Limits) -> ImageResult<rusty_png::Reader<Cursor<&'a [u8]>>> {
@@ -258,6 +277,171 @@ fn decode_webp(data: &[u8], limits: &Limits) -> ImageResult<(DynamicImage, Orien
         DynamicImage::ImageRgb8(ImageBuffer::<Rgb<u8>, _>::from_raw(width, height, buf).ok_or_else(|| bad_size(WEBP))?)
     };
     Ok((image, orientation_of(exif.as_deref())))
+}
+
+/// The sample layout of a decoded JPEG.
+pub use rusty_jpeg::decode::PixelFormat as JpegFormat;
+
+/// A decoded JPEG: interleaved samples (L8, RGB24, CMYK32 as ink amounts with 0 = no ink, or L16
+/// native-endian), its size and its Exif orientation.
+pub struct Jpeg {
+    pub width: u32,
+    pub height: u32,
+    pub format: rusty_jpeg::decode::PixelFormat,
+    pub pixels: Vec<u8>,
+    pub orientation: Orientation,
+}
+
+impl Jpeg {
+    /// Components per pixel: 1 (grey), 3 (RGB) or 4 (CMYK).
+    pub fn components(&self) -> usize {
+        match self.format {
+            rusty_jpeg::decode::PixelFormat::L8 | rusty_jpeg::decode::PixelFormat::L16 => 1,
+            rusty_jpeg::decode::PixelFormat::RGB24 => 3,
+            rusty_jpeg::decode::PixelFormat::CMYK32 => 4,
+        }
+    }
+
+    /// As `image` 0.25 returned a JPEG: grey stays grey, colour (YCbCr, RGB, CMYK, YCCK) is RGB.
+    /// CMYK is converted naively, without ICC.
+    fn to_dynamic(&self) -> ImageResult<DynamicImage> {
+        use rusty_jpeg::decode::PixelFormat;
+        const JPEG: ImageFormat = ImageFormat::Jpeg;
+        let (w, h) = (self.width, self.height);
+        Ok(match self.format {
+            PixelFormat::L8 => DynamicImage::ImageLuma8(ImageBuffer::<Luma<u8>, _>::from_raw(w, h, self.pixels.clone()).ok_or_else(|| bad_size(JPEG))?),
+            PixelFormat::L16 => {
+                let samples: Vec<u16> = self.pixels.as_chunks::<2>().0.iter().map(|&c| u16::from_ne_bytes(c)).collect();
+                DynamicImage::ImageLuma16(ImageBuffer::<Luma<u16>, _>::from_raw(w, h, samples).ok_or_else(|| bad_size(JPEG))?)
+            }
+            PixelFormat::RGB24 => DynamicImage::ImageRgb8(ImageBuffer::<Rgb<u8>, _>::from_raw(w, h, self.pixels.clone()).ok_or_else(|| bad_size(JPEG))?),
+            PixelFormat::CMYK32 => {
+                let rgb = self
+                    .pixels
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .flat_map(|&[c, m, y, k]| {
+                        let k = 255 - u32::from(k);
+                        let f = |ink: u8| ((255 - u32::from(ink)) * k / 255) as u8;
+                        [f(c), f(m), f(y)]
+                    })
+                    .collect();
+                DynamicImage::ImageRgb8(ImageBuffer::<Rgb<u8>, _>::from_raw(w, h, rgb).ok_or_else(|| bad_size(JPEG))?)
+            }
+        })
+    }
+}
+
+/// Why a JPEG did not decode with rusty_jpeg.
+#[derive(Debug)]
+pub struct JpegError {
+    pub error: ImageError,
+    /// The file has damaged entropy-coded data ("failed to decode huffman code") or ends before its
+    /// picture does, even with an end-of-image marker added. zune-jpeg, which `image` used before,
+    /// conceals both and still shows a picture, so callers fall back to it for these only.
+    pub concealable: bool,
+}
+
+impl std::fmt::Display for JpegError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.error.fmt(f)
+    }
+}
+
+fn concealable(e: &rusty_jpeg::decode::Error) -> bool {
+    match e {
+        rusty_jpeg::decode::Error::UnexpectedEof => true,
+        rusty_jpeg::decode::Error::Format(msg) => msg.contains("failed to decode huffman code"),
+        _ => false,
+    }
+}
+
+/// A JPEG's header with rusty_jpeg; `None` when only zune-jpeg can read it (see [`JpegError`]).
+fn jpeg_header(data: &[u8]) -> Option<ImageResult<Header>> {
+    let mut dec = rusty_jpeg::decode::Decoder::new(data);
+    match dec.read_info() {
+        Ok(()) => {
+            let info = dec.info()?;
+            let orientation = orientation_of(dec.exif_data());
+            Some(Ok(Header { width: u32::from(info.width), height: u32::from(info.height), orientation, has_alpha: false }))
+        }
+        Err(e) if concealable(&e) => None,
+        Err(e) => Some(Err(decoding(ImageFormat::Jpeg, e))),
+    }
+}
+
+/// Decode a JPEG with rusty_jpeg, refusing it before decoding when a side is over `max_side` (no
+/// other limit, as zune-jpeg read them for the PDF reader). A file whose data stops early, often
+/// only its end-of-image marker missing, is decoded again with the marker added, as zune-jpeg
+/// read such files.
+pub fn decode_jpeg(data: &[u8], max_side: Option<u32>) -> Result<Jpeg, JpegError> {
+    jpeg(data, &Limits::no_limits(), max_side)
+}
+
+fn jpeg(data: &[u8], limits: &Limits, max_side: Option<u32>) -> Result<Jpeg, JpegError> {
+    use rusty_jpeg::decode::{Decoder, Error, PixelFormat};
+    let fail = |e: Error| JpegError { concealable: concealable(&e), error: decoding(ImageFormat::Jpeg, e) };
+    let run = |bytes: &[u8]| -> Result<Jpeg, (Option<Error>, JpegError)> {
+        let mut dec = Decoder::new(bytes);
+        if let Err(e) = dec.read_info() {
+            return Err((None, fail(e)));
+        }
+        if let Some(info) = dec.info() {
+            let bpp = match info.pixel_format {
+                PixelFormat::L8 => 1,
+                PixelFormat::L16 => 2,
+                PixelFormat::RGB24 => 3,
+                PixelFormat::CMYK32 => 4,
+            };
+            let (w, h) = (u32::from(info.width), u32::from(info.height));
+            if max_side.is_some_and(|m| w > m || h > m) {
+                let error = decoding(ImageFormat::Jpeg, format!("a {w}×{h} JPEG is over the size limit"));
+                return Err((None, JpegError { error, concealable: false }));
+            }
+            check_limits(limits, w, h, u64::from(w) * u64::from(h) * bpp).map_err(|error| (None, JpegError { error, concealable: false }))?;
+        }
+        if let Some(max) = limits.max_alloc {
+            dec.set_max_decoding_buffer_size(usize::try_from(max).unwrap_or(usize::MAX));
+        }
+        let pixels = match dec.decode() {
+            Ok(p) => p,
+            Err(Error::UnexpectedEof) => return Err((Some(Error::UnexpectedEof), fail(Error::UnexpectedEof))),
+            Err(e) => return Err((None, fail(e))),
+        };
+        let Some(info) = dec.info() else {
+            return Err((None, JpegError { error: decoding(ImageFormat::Jpeg, "JPEG without a frame"), concealable: false }));
+        };
+        let orientation = orientation_of(dec.exif_data());
+        Ok(Jpeg { width: u32::from(info.width), height: u32::from(info.height), format: info.pixel_format, pixels, orientation })
+    };
+    match run(data) {
+        Ok(j) => Ok(j),
+        // The data stopped early while decoding: try again with an end-of-image marker added.
+        Err((Some(Error::UnexpectedEof), _)) => {
+            let mut padded = Vec::with_capacity(data.len() + 2);
+            padded.extend_from_slice(data);
+            padded.extend_from_slice(&[0xFF, 0xD9]);
+            run(&padded).map_err(|(_, e)| e)
+        }
+        Err((_, e)) => Err(e),
+    }
+}
+
+/// 8-bit RGB as a baseline JPEG at `quality` (1-100), chroma at full resolution (4:4:4), as
+/// `image` 0.25's encoder wrote it.
+pub fn encode_jpeg_rgb8(width: u32, height: u32, rgb: &[u8], quality: u8) -> Result<Vec<u8>, String> {
+    let (Ok(w), Ok(h)) = (u16::try_from(width), u16::try_from(height)) else {
+        return Err(format!("a {width}×{height} picture is too large for JPEG"));
+    };
+    if rgb.len() as u64 != u64::from(width) * u64::from(height) * 3 {
+        return Err("pixel buffer does not match the picture's size".into());
+    }
+    let mut out = Vec::new();
+    let mut enc = rusty_jpeg::encode::Encoder::new(&mut out, quality.clamp(1, 100));
+    enc.set_sampling_factor(rusty_jpeg::encode::SamplingFactor::R_4_4_4);
+    enc.encode(rgb, w, h, rusty_jpeg::encode::ColorType::Rgb).map_err(|e| e.to_string())?;
+    Ok(out)
 }
 
 /// One frame of an animation: full-canvas straight RGBA and how long it shows, in milliseconds.
