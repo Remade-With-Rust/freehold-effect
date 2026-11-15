@@ -241,16 +241,27 @@ fn decode_gif(data: &[u8], limits: &Limits) -> ImageResult<DynamicImage> {
     let (width, height) = (u32::from(dec.width()), u32::from(dec.height()));
     check_limits(limits, width, height, u64::from(width) * u64::from(height) * 4)?;
     let (cw, ch) = (width as usize, height as usize);
-    let frame = dec.read_next_frame().map_err(gif_err)?.ok_or_else(|| decoding(GIF, "GIF without a frame"))?;
-    let (fl, ft, fw) = (usize::from(frame.left), usize::from(frame.top), usize::from(frame.width));
-    // A frame that is the whole canvas is the picture: no canvas to fill and copy into (FilmCraft's
-    // house glue, 35738d17).
-    if (fl, ft, fw, usize::from(frame.height)) == (0, 0, cw, ch) && frame.buffer.len() == cw * ch * 4 {
-        return Ok(DynamicImage::ImageRgba8(RgbaImage::from_raw(width, height, frame.buffer.to_vec()).ok_or_else(|| bad_size(GIF))?));
+    // The frame's header, then its pixels into a buffer of ours, as image's GifDecoder read them:
+    // `read_next_frame` would decode into the decoder's own buffer (one more copy of the picture)
+    // under rusty_gif's 50 MB frame cap, which image didn't apply.
+    let frame = dec.next_frame_info().map_err(gif_err)?.ok_or_else(|| decoding(GIF, "GIF without a frame"))?;
+    let (fl, ft, fw, fh) = (usize::from(frame.left), usize::from(frame.top), usize::from(frame.width), usize::from(frame.height));
+    // A frame that is the whole canvas is the picture: it decodes straight into it.
+    if (fl, ft, fw, fh) == (0, 0, cw, ch) {
+        let mut px = vec![0u8; cw * ch * 4];
+        dec.read_into_buffer(&mut px).map_err(gif_err)?;
+        return Ok(DynamicImage::ImageRgba8(RgbaImage::from_raw(width, height, px).ok_or_else(|| bad_size(GIF))?));
     }
+    // Any other frame decodes into its own buffer, counted with the canvas against the limit.
+    let frame_bytes = (fw * fh * 4) as u64;
+    if limits.max_alloc.is_some_and(|m| frame_bytes + (cw * ch * 4) as u64 > m) {
+        return Err(too_big());
+    }
+    let mut buffer = vec![0u8; fw * fh * 4];
+    dec.read_into_buffer(&mut buffer).map_err(gif_err)?;
     let mut canvas = vec![0u8; cw * ch * 4];
     if fw > 0 {
-        for (y, row) in frame.buffer.chunks_exact(fw * 4).enumerate() {
+        for (y, row) in buffer.chunks_exact(fw * 4).enumerate() {
             let cy = ft + y;
             if cy >= ch {
                 break;
@@ -491,25 +502,34 @@ impl Iterator for GifFrames<'_> {
             self.budget = budget;
             self.canvas = vec![0; canvas_bytes as usize];
         }
-        let frame = match self.dec.read_next_frame() {
+        // A file cut short ends the frames; any other error is reported for this frame.
+        let failed = |end: &mut bool, e: rusty_gif::DecodingError| {
+            if matches!(&e, rusty_gif::DecodingError::Io(io) if io.kind() == std::io::ErrorKind::UnexpectedEof) {
+                *end = true;
+            }
+            Some(Err(gif_err(e)))
+        };
+        // The frame's header, checked against the budget before its pixels are decoded into a
+        // buffer of ours, as image's GifDecoder did (`read_next_frame` would decode into the
+        // decoder's own buffer under rusty_gif's 50 MB frame cap, which image didn't apply).
+        let frame = match self.dec.next_frame_info() {
             Ok(Some(f)) => f,
             Ok(None) => return None,
-            Err(e) => {
-                if matches!(&e, rusty_gif::DecodingError::Io(io) if io.kind() == std::io::ErrorKind::UnexpectedEof) {
-                    self.end = true;
-                }
-                return Some(Err(gif_err(e)));
-            }
+            Err(e) => return failed(&mut self.end, e),
         };
         let (cw, ch) = (self.width as usize, self.height as usize);
         let (fl, ft, fw, fh) = (usize::from(frame.left), usize::from(frame.top), usize::from(frame.width), usize::from(frame.height));
+        let delay_ms = u32::from(frame.delay) * 10;
+        let dispose = frame.dispose;
         let frame_bytes = (fw * fh * 4) as u64;
         let full = (fl, ft, fw, fh) == (0, 0, cw, ch);
         if frame_bytes > self.budget || (!full && frame_bytes + canvas_bytes > self.budget) {
             return Some(Err(too_big()));
         }
-        let delay_ms = u32::from(frame.delay) * 10;
-        let dispose = frame.dispose;
+        let mut pixels = vec![0u8; fw * fh * 4];
+        if let Err(e) = self.dec.read_into_buffer(&mut pixels) {
+            return failed(&mut self.end, e);
+        }
         let mut out = self.canvas.clone();
         for y in 0..fh {
             let cy = ft + y;
@@ -523,7 +543,7 @@ impl Iterator for GifFrames<'_> {
                 }
                 let s = (y * fw + x) * 4;
                 let d = (cy * cw + cx) * 4;
-                let (Some(src), Some(prev)) = (frame.buffer.get(s..s + 4), self.canvas.get(d..d + 4)) else { continue };
+                let (Some(src), Some(prev)) = (pixels.get(s..s + 4), self.canvas.get(d..d + 4)) else { continue };
                 let mut px = [src[0], src[1], src[2], src[3]];
                 if px[3] == 0 {
                     px.copy_from_slice(prev);
