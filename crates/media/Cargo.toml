@@ -12,6 +12,7 @@ workspace = true
 [dependencies]
 craft-docpath = { workspace = true }
 effectcraft-time = { workspace = true }
+effectcraft-color = { workspace = true }
 effectcraft-project = { workspace = true }
 effectcraft-raster = { workspace = true }
 effectcraft-render = { workspace = true }
@@ -21,12 +22,14 @@ effectcraft-pdf = { workspace = true }
 effectcraft-model = { workspace = true }
 filmcraft-codecs = { workspace = true }
 filmcraft-media = { workspace = true }
+# AAC configurations (channel layouts): rusty_aac, as FilmCraft decodes AAC.
+rusty_aac = { workspace = true }
 filmcraft-isobmff = { workspace = true }
+filmcraft-matroska = { workspace = true }
+filmcraft-mpegts = { workspace = true }
 filmcraft-frame = { workspace = true }
 filmcraft-color = { workspace = true }
 filmcraft-time = { workspace = true }
-# AIFF import (#1428): enables the aiff reader of filmcraft-codecs' symphonia.
-symphonia = { workspace = true }
 exr = { workspace = true }
 # Stills: PNG, GIF and WebP through effectcraft-picture (Remade With Rust codecs); image for the rest.
 effectcraft-picture = { workspace = true }
@@ -37,6 +40,11 @@ thiserror = { workspace = true }
 log = { workspace = true }
 
 [dev-dependencies]
+# The AAC encoder that writes multichannel test files (no house AAC encoder yet, remade_ffmpeg_rs#111).
+craft-audio = { workspace = true }
 # Test fixtures written and read with image's own PNG, GIF and WebP codecs (an independent check).
 image = { workspace = true, features = ["png", "gif", "webp"] }
 rusty_gif = { workspace = true }
+tempfile = { workspace = true }
+# (tests render comps that read layers through effects; already a dependency of effectcraft-render)
+effectcraft-effects = { workspace = true }

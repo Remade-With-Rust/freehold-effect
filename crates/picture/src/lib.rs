@@ -241,9 +241,14 @@ fn decode_gif(data: &[u8], limits: &Limits) -> ImageResult<DynamicImage> {
     let (width, height) = (u32::from(dec.width()), u32::from(dec.height()));
     check_limits(limits, width, height, u64::from(width) * u64::from(height) * 4)?;
     let (cw, ch) = (width as usize, height as usize);
-    let mut canvas = vec![0u8; cw * ch * 4];
     let frame = dec.read_next_frame().map_err(gif_err)?.ok_or_else(|| decoding(GIF, "GIF without a frame"))?;
     let (fl, ft, fw) = (usize::from(frame.left), usize::from(frame.top), usize::from(frame.width));
+    // A frame that is the whole canvas is the picture: no canvas to fill and copy into (FilmCraft's
+    // house glue, 35738d17).
+    if (fl, ft, fw, usize::from(frame.height)) == (0, 0, cw, ch) && frame.buffer.len() == cw * ch * 4 {
+        return Ok(DynamicImage::ImageRgba8(RgbaImage::from_raw(width, height, frame.buffer.to_vec()).ok_or_else(|| bad_size(GIF))?));
+    }
+    let mut canvas = vec![0u8; cw * ch * 4];
     if fw > 0 {
         for (y, row) in frame.buffer.chunks_exact(fw * 4).enumerate() {
             let cy = ft + y;
