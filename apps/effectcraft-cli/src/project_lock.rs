@@ -78,12 +78,12 @@ pub(crate) fn for_save(a: &Args) -> Result<Option<File>, Failure> {
     let Some(project) = saved_in_place(a).map_err(Failure::Error)? else { return Ok(None) };
     let shown = project.display();
     let waiting = || {
-        let _ = writeln!(std::io::stderr(), "effectcraft-cli: waiting for another run saving {shown}");
+        let _ = writeln!(std::io::stderr(), "freehold-effect-cli: waiting for another run saving {shown}");
     };
     match lock(project, waiting) {
         Ok(file) => Ok(Some(file)),
         Err(e) => {
-            let _ = writeln!(std::io::stderr(), "effectcraft-cli: warning: can't lock {shown} ({e}); another run saving it now could overwrite these edits");
+            let _ = writeln!(std::io::stderr(), "freehold-effect-cli: warning: can't lock {shown} ({e}); another run saving it now could overwrite these edits");
             Ok(None)
         }
     }
@@ -99,8 +99,8 @@ mod tests {
 
     #[test]
     fn the_lock_sits_next_to_the_project() {
-        assert_eq!(lock_path(Path::new("/a/b/p.ecproj")), Path::new("/a/b/.p.ecproj.lock"));
-        assert_eq!(lock_path(Path::new("p.ecproj")), Path::new(".p.ecproj.lock"));
+        assert_eq!(lock_path(Path::new("/a/b/p.free-effect")), Path::new("/a/b/.p.free-effect.lock"));
+        assert_eq!(lock_path(Path::new("p.free-effect")), Path::new(".p.free-effect.lock"));
     }
 
     #[test]
@@ -118,7 +118,7 @@ mod tests {
     /// its paths are spelt and whatever it saves.
     #[test]
     fn a_missing_project_stops_the_run_before_anything_opens_it() {
-        let name = format!("ec-cli-gone-{}.ecproj", std::process::id());
+        let name = format!("ec-cli-gone-{}.free-effect", std::process::id());
         let gone = std::env::temp_dir().join(&name);
         let gone = gone.to_str().unwrap();
         let alias = std::env::temp_dir().join(".").join(&name);
@@ -126,9 +126,9 @@ mod tests {
         let dotted = format!("./{name}");
         // in a folder that doesn't exist either, so no part of either spelling can be resolved
         let new_dir = std::env::temp_dir().join(format!("ec-cli-new-dir-{}", std::process::id()));
-        let in_new_dir = new_dir.join("p.ecproj");
+        let in_new_dir = new_dir.join("p.free-effect");
         let in_new_dir = in_new_dir.to_str().unwrap();
-        let in_new_dir_alias = new_dir.join(".").join("p.ecproj");
+        let in_new_dir_alias = new_dir.join(".").join("p.free-effect");
         let in_new_dir_alias = in_new_dir_alias.to_str().unwrap();
         for (project, list) in [
             (gone, &["exec", "--project", gone, "--save"][..]),
@@ -137,7 +137,7 @@ mod tests {
             (gone, &["exec", "--project", gone, "--save-as", alias]),
             (name.as_str(), &["exec", "--project", &name, "--save-as", &dotted]),
             (in_new_dir, &["exec", "--project", in_new_dir, "--save-as", in_new_dir_alias]),
-            (gone, &["exec", "--project", gone, "--save-as", "other.ecproj"]),
+            (gone, &["exec", "--project", gone, "--save-as", "other.free-effect"]),
             (gone, &["exec", "--project", gone]),
         ] {
             let error = saved_in_place(&args(list)).unwrap_err();

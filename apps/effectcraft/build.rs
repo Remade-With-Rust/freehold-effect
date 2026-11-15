@@ -1,4 +1,4 @@
-//! Windows only: embed the app icon and version info (VERSIONINFO) into `effectcraft.exe`.
+//! Windows only: embed the app icon and version info (VERSIONINFO) into `freehold-effect.exe`.
 //!
 //! On every other target this does nothing. A missing resource compiler is a warning, so a
 //! cross-compile from macOS or Linux still links, unless `EFFECTCRAFT_REQUIRE_WINRES=1` turns it
@@ -13,15 +13,15 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon("../../assets/app-icon/effectcraft.ico")
-        .set("ProductName", "EffectCraft")
-        .set("FileDescription", "EffectCraft motion graphics and visual effects")
-        .set("LegalCopyright", "Copyright (c) 2026 The EffectCraft contributors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "effectcraft.exe")
-        .set("InternalName", "effectcraft");
+        .set("ProductName", "Freehold Effect")
+        .set("FileDescription", "Freehold Effect motion graphics and visual effects")
+        .set("LegalCopyright", "Copyright (c) 2026 ArtCraft Team and the EffectCraft contributors, and the Freehold Effect contributors. MIT OR Apache-2.0.")
+        .set("OriginalFilename", "freehold-effect.exe")
+        .set("InternalName", "freehold-effect");
     if let Err(e) = res.compile() {
         if std::env::var_os("EFFECTCRAFT_REQUIRE_WINRES").is_some() {
             panic!("embedding Windows resources failed: {e}");
         }
-        println!("cargo:warning=effectcraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=freehold-effect.exe built without icon/version resources: {e}");
     }
 }

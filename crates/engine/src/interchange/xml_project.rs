@@ -1,22 +1,22 @@
-//! File ▸ Save a Copy As XML…: the project as an XML document (`.ecprojx`), the counterpart of
-//! After Effects' `.aepx`. It is a lossless, element-per-value encoding of the `.ecproj` JSON, so
-//! File ▸ Open reads it back (and saving to a `.ecprojx` path writes XML again):
+//! File ▸ Save a Copy As XML…: the project as an XML document (`.free-effect-xml`), the counterpart of
+//! After Effects' `.aepx`. It is a lossless, element-per-value encoding of the `.free-effect` JSON, so
+//! File ▸ Open reads it back (and saving to a `.free-effect-xml` path writes XML again):
 //!
 //! ```xml
 //! <?xml version="1.0" encoding="UTF-8"?>
-//! <EffectCraftProject encoding="json" version="1">
+//! <FreeholdEffectProject encoding="json" version="1">
 //!   <obj>
 //!     <m n="version"><num>3</num></m>
 //!     <m n="items"><arr>…</arr></m>
 //!   </obj>
-//! </EffectCraftProject>
+//! </FreeholdEffectProject>
 //! ```
 //!
 //! `obj`/`m n="key"` (object members), `arr`, `str`, `num`, `bool`, `null`.
 
 use serde_json::{Map, Value};
 
-const ROOT: &str = "EffectCraftProject";
+const ROOT: &str = effectcraft_project::freehold::XML_ROOT;
 
 /// How deep `arr`/`obj` elements may nest: the JSON reader's own limit (`serde_json` stops at
 /// 128), so every project the JSON form can hold reads from XML too. Without a limit a deeply
@@ -26,13 +26,13 @@ const MAX_DEPTH: usize = 128;
 /// Whether `text` looks like an XML project.
 pub fn is_xml(text: &str) -> bool {
     let t = text.trim_start_matches('\u{feff}').trim_start();
-    t.starts_with("<?xml") || t.starts_with(&format!("<{ROOT}"))
+    t.starts_with("<?xml") || effectcraft_project::freehold::starts_like_xml_project(t)
 }
 
 /// Whether a path names an XML project copy.
 pub fn is_xml_path(path: &str) -> bool {
     let p = path.to_ascii_lowercase();
-    p.ends_with(".ecprojx") || p.ends_with(".xml")
+    effectcraft_project::freehold::is_xml_name(&p) || p.ends_with(".xml")
 }
 
 fn esc(s: &str, out: &mut String) {
@@ -248,11 +248,11 @@ fn unesc(s: &str) -> String {
 pub fn from_xml(text: &str) -> Result<String, String> {
     let mut p = P { s: text.trim_start_matches('\u{feff}'), i: 0 };
     let (root, _, _) = p.open()?;
-    if root != ROOT {
-        return Err(format!("not an EffectCraft XML project (root <{root}>)"));
+    if !effectcraft_project::freehold::is_xml_root(&root) {
+        return Err(format!("not an Freehold Effect XML project (root <{root}>)"));
     }
     let v = p.value(0)?;
-    p.close(ROOT)?;
+    p.close(&root)?;
     serde_json::to_string(&v).map_err(|e| e.to_string())
 }
 

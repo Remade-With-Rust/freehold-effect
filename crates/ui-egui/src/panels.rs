@@ -97,7 +97,7 @@ pub enum PresetRef {
     Text(String),
     /// A built-in animation preset id, e.g. a transition (`anim.applyBuiltinPreset`).
     Builtin(String),
-    /// A user `.ecpreset` file path (`anim.applyPreset`).
+    /// A user `.free-effect-preset` file path (`anim.applyPreset`).
     File(String),
 }
 
@@ -418,7 +418,7 @@ mod preset_drop_tests {
     fn preset_drops_target_the_layer_with_each_commands_param() {
         assert_eq!(PresetRef::Text("typewriter".into()).apply_to(7), ("layer.applyTextPreset", json!({"preset": "typewriter", "layer": 7})));
         assert_eq!(PresetRef::Builtin("fadeIn".into()).apply_to(7), ("anim.applyBuiltinPreset", json!({"preset": "fadeIn", "layers": [7]})));
-        assert_eq!(PresetRef::File("/p/a.ecpreset".into()).apply_to(7), ("anim.applyPreset", json!({"path": "/p/a.ecpreset", "layers": [7]})));
+        assert_eq!(PresetRef::File("/p/a.free-effect-preset".into()).apply_to(7), ("anim.applyPreset", json!({"path": "/p/a.free-effect-preset", "layers": [7]})));
         // Double-click applies to the selection: no layer given.
         assert_eq!(PresetRef::Text("typewriter".into()).command(), ("layer.applyTextPreset", json!({"preset": "typewriter"})));
     }

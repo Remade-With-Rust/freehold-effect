@@ -14,8 +14,8 @@ use super::effect::{effect_time_error, retime_effect};
 use super::{CommandSpec, bad, frontend, has_comp, has_keys, has_layers, layer_mut, layers_p, match_path_of, resolve_effect_path, selected_leaf_props, str_p};
 use crate::{EngineError, KeyRef, Result, Session, cmd};
 
-/// Preset file format version tag (`*.ecpreset`, JSON).
-pub const PRESET_TAG: &str = "effectcraftAnimationPreset";
+/// Preset file format version tag (`*.free-effect-preset`, JSON).
+pub const PRESET_TAG: &str = effectcraft_project::freehold::PRESET_KEY;
 /// The preset format version that `anim.savePreset` writes.
 pub const PRESET_VERSION: u64 = 2;
 /// The first preset version that stores effect keys relative to the earliest key (#1971).
@@ -135,8 +135,9 @@ fn apply_preset(s: &mut Session, p: &Value) -> Result<Value> {
         }
         _ => return Err(bad("anim.applyPreset", "missing `path` (or inline `preset`)")),
     };
-    if doc.get(PRESET_TAG).is_none() {
-        return Err(bad("anim.applyPreset", "not an EffectCraft animation preset"));
+    let tag = effectcraft_project::freehold::get_old_or_new(&doc, PRESET_TAG, effectcraft_project::freehold::OLD_PRESET_KEY).cloned();
+    if tag.is_none() {
+        return Err(bad("anim.applyPreset", "not an Freehold Effect animation preset"));
     }
     let (cid, ids) = layers_p(s, p)?;
     if ids.is_empty() {
@@ -151,7 +152,7 @@ fn apply_preset(s: &mut Session, p: &Value) -> Result<Value> {
     let mut effects: Vec<PropGroup> =
         doc["effects"].as_array().map(|a| a.iter().filter_map(|v| serde_json::from_value(v.clone()).ok()).collect()).unwrap_or_default();
     // Older presets stored effect keys at the source layer's times.
-    if doc[PRESET_TAG].as_u64().unwrap_or(1) < RELATIVE_EFFECT_KEYS
+    if tag.as_ref().and_then(Value::as_u64).unwrap_or(1) < RELATIVE_EFFECT_KEYS
         && let Some(first) = earliest_key(&effects)
     {
         for g in &mut effects {
@@ -540,7 +541,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Save Animation Preset...",
             ["Animation"],
             None,
-            "{path (.ecpreset), name?} — saves the selected properties/effects",
+            "{path (.free-effect-preset), name?} — saves the selected properties/effects",
             has_selected_props,
             save_preset
         ),

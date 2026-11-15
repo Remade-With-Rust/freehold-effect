@@ -30,7 +30,7 @@ pub const CONFIG: &str = "config/";
 pub const FILES: &str = "files";
 /// The session snapshot (project + editor state), written while the app runs and restored
 /// on the next visit.
-pub const SNAPSHOT: &str = "session.ecproj";
+pub const SNAPSHOT: &str = "session.free-effect";
 /// Its metadata ([`SnapshotMeta`]).
 pub const SNAPSHOT_META: &str = "session.json";
 
@@ -153,7 +153,7 @@ pub fn key_path(key: &str) -> Option<&str> {
 
 /// The project file name typed in the web's Save As prompt (#2788): `None` when it was cancelled or
 /// left empty; folders are dropped (the file table is flat) and a name without the default's
-/// extension gets it (`Intro copy` → `Intro copy.ecproj`, `Intro.v2` → `Intro.v2.ecproj`), so the
+/// extension gets it (`Intro copy` → `Intro copy.free-effect`, `Intro.v2` → `Intro.v2.free-effect`), so the
 /// browser still opens and keeps it as a project.
 pub fn typed_save_name(default: &str, typed: Option<String>) -> Option<String> {
     let typed = typed?;
@@ -296,18 +296,18 @@ impl Store {
 /// What a stored file is (Settings ▸ Disk ▸ Browser Storage).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FileKind {
-    /// A saved project (`.ecproj` outside the auto-save folder).
+    /// A saved project (`.free-effect` outside the auto-save folder).
     Project,
     /// Imported footage and everything else.
     Media,
-    /// Auto-saves (`/EffectCraft Auto-Save/…`, or `… auto-save N.ecproj`).
+    /// Auto-saves (`/EffectCraft Auto-Save/…`, or `… auto-save N.free-effect`).
     AutoSave,
 }
 
 impl FileKind {
     pub fn of(path: &str) -> FileKind {
         let lower = path.to_ascii_lowercase();
-        if !lower.ends_with(".ecproj") {
+        if !lower.ends_with(".free-effect") {
             return FileKind::Media;
         }
         let name = lower.rsplit('/').next().unwrap_or(&lower);
@@ -445,15 +445,15 @@ mod tests {
     #[test]
     fn typed_save_names() {
         let t = |s: &str| Some(s.to_string());
-        assert_eq!(typed_save_name("Intro.ecproj", t("Intro copy")).as_deref(), Some("Intro copy.ecproj"));
-        assert_eq!(typed_save_name("Intro.ecproj", t("  Other.ecproj ")).as_deref(), Some("Other.ecproj"));
-        assert_eq!(typed_save_name("Intro.ecproj", t("a/b\\Shot.ecproj")).as_deref(), Some("Shot.ecproj"));
-        assert_eq!(typed_save_name("Intro.ecproj", t("Intro.v2")).as_deref(), Some("Intro.v2.ecproj"));
-        assert_eq!(typed_save_name("Intro.ecproj", t("Intro.ECPROJ")).as_deref(), Some("Intro.ECPROJ"));
-        assert_eq!(typed_save_name("Intro.ecprojx", t("Intro")).as_deref(), Some("Intro.ecprojx"));
-        assert_eq!(typed_save_name("Intro.ecproj", t("   ")), None);
-        assert_eq!(typed_save_name("Intro.ecproj", t("folder/")), None);
-        assert_eq!(typed_save_name("Intro.ecproj", None), None);
+        assert_eq!(typed_save_name("Intro.free-effect", t("Intro copy")).as_deref(), Some("Intro copy.free-effect"));
+        assert_eq!(typed_save_name("Intro.free-effect", t("  Other.free-effect ")).as_deref(), Some("Other.free-effect"));
+        assert_eq!(typed_save_name("Intro.free-effect", t("a/b\\Shot.free-effect")).as_deref(), Some("Shot.free-effect"));
+        assert_eq!(typed_save_name("Intro.free-effect", t("Intro.v2")).as_deref(), Some("Intro.v2.free-effect"));
+        assert_eq!(typed_save_name("Intro.free-effect", t("Intro.FREE-EFFECT")).as_deref(), Some("Intro.FREE-EFFECT"));
+        assert_eq!(typed_save_name("Intro.free-effect-xml", t("Intro")).as_deref(), Some("Intro.free-effect-xml"));
+        assert_eq!(typed_save_name("Intro.free-effect", t("   ")), None);
+        assert_eq!(typed_save_name("Intro.free-effect", t("folder/")), None);
+        assert_eq!(typed_save_name("Intro.free-effect", None), None);
     }
 
     fn store() -> Arc<Store> {
@@ -465,20 +465,20 @@ mod tests {
     #[test]
     fn usage_by_kind_and_clearing() {
         let s = store();
-        s.put_file("/a.ecproj", Arc::from(&b"proj"[..]), true);
+        s.put_file("/a.free-effect", Arc::from(&b"proj"[..]), true);
         s.put_file("/clip.mp4", Arc::from(&b"0123456789"[..]), true);
         s.put_file("/still.png", Arc::from(&b"px"[..]), true);
-        s.put_file("/EffectCraft Auto-Save/a auto-save 1.ecproj", Arc::from(&b"auto"[..]), true);
+        s.put_file("/Freehold Effect Auto-Save/a auto-save 1.free-effect", Arc::from(&b"auto"[..]), true);
         s.put_file("/render.gif", Arc::from(&b"out"[..]), false);
         let u = s.usage();
         assert_eq!(u["projects"], serde_json::json!({"count": 1, "bytes": 4}));
         assert_eq!(u["media"], serde_json::json!({"count": 2, "bytes": 12}), "render outputs are not stored");
         assert_eq!(u["autoSaves"], serde_json::json!({"count": 1, "bytes": 4}));
         assert_eq!(FileKind::from_name("autoSaves"), Some(FileKind::AutoSave));
-        assert_eq!(FileKind::of("/x/My auto-save 3.ecproj"), FileKind::AutoSave);
+        assert_eq!(FileKind::of("/x/My auto-save 3.free-effect"), FileKind::AutoSave);
         s.lock().take_pending();
         assert_eq!(s.clear_kind(FileKind::Media), (2, 12));
-        assert!(s.file("/clip.mp4").is_none() && s.file("/a.ecproj").is_some() && s.file("/render.gif").is_some());
+        assert!(s.file("/clip.mp4").is_none() && s.file("/a.free-effect").is_some() && s.file("/render.gif").is_some());
         let deleted: Vec<String> = s.lock().take_pending().into_iter().filter(|p| p.data.is_none()).map(|p| p.key).collect();
         assert_eq!(deleted.len(), 2, "the deletions are flushed to browser storage");
         assert_eq!(s.usage()["media"]["count"], 0);
@@ -595,16 +595,16 @@ mod tests {
         c.write("session.lock", "{}").unwrap();
         assert!(s.files().is_empty());
         let fs = c.files();
-        fs.write(Path::new("/EffectCraft Auto-Save/P auto-save 1.ecproj"), b"{}").unwrap();
-        fs.write(Path::new("/EffectCraft Auto-Save/P auto-save 2.ecproj"), b"{}").unwrap();
-        fs.write(Path::new("/other.ecproj"), b"{}").unwrap();
-        let mut names: Vec<String> = fs.list(Path::new("/EffectCraft Auto-Save")).into_iter().map(|e| e.0).collect();
+        fs.write(Path::new("/Freehold Effect Auto-Save/P auto-save 1.free-effect"), b"{}").unwrap();
+        fs.write(Path::new("/Freehold Effect Auto-Save/P auto-save 2.free-effect"), b"{}").unwrap();
+        fs.write(Path::new("/other.free-effect"), b"{}").unwrap();
+        let mut names: Vec<String> = fs.list(Path::new("/Freehold Effect Auto-Save")).into_iter().map(|e| e.0).collect();
         names.sort();
-        assert_eq!(names, ["P auto-save 1.ecproj", "P auto-save 2.ecproj"]);
-        assert!(fs.is_file(Path::new("/other.ecproj")));
-        fs.remove(Path::new("/other.ecproj")).unwrap();
-        assert!(!fs.is_file(Path::new("/other.ecproj")));
-        assert!(fs.remove(Path::new("/other.ecproj")).is_err());
+        assert_eq!(names, ["P auto-save 1.free-effect", "P auto-save 2.free-effect"]);
+        assert!(fs.is_file(Path::new("/other.free-effect")));
+        fs.remove(Path::new("/other.free-effect")).unwrap();
+        assert!(!fs.is_file(Path::new("/other.free-effect")));
+        assert!(fs.remove(Path::new("/other.free-effect")).is_err());
         let pending = s.lock().take_pending();
         let keys: Vec<&str> = pending.iter().map(|p| p.key.as_str()).collect();
         assert_eq!(
@@ -612,9 +612,9 @@ mod tests {
             [
                 "config/prefs.json",
                 "config/session.lock",
-                "files/EffectCraft Auto-Save/P auto-save 1.ecproj",
-                "files/EffectCraft Auto-Save/P auto-save 2.ecproj",
-                "files/other.ecproj"
+                "files/Freehold Effect Auto-Save/P auto-save 1.free-effect",
+                "files/Freehold Effect Auto-Save/P auto-save 2.free-effect",
+                "files/other.free-effect"
             ]
         );
         assert_eq!(pending[0].data, None, "removed");
@@ -633,7 +633,7 @@ mod tests {
         a.execute("comp.new", json!({"name": "C"})).unwrap();
         // Untitled: the auto-save lands in the store's file table.
         let p = a.autosave_now().unwrap();
-        assert_eq!(Path::new(&p), Path::new("/EffectCraft Auto-Save/Untitled Project auto-save 1.ecproj"));
+        assert_eq!(Path::new(&p), Path::new("/Freehold Effect Auto-Save/Untitled Project auto-save 1.free-effect"));
         assert!(s.file(&path_str(Path::new(&p))).is_some());
         // The tab closes without a clean exit: the next visit offers the auto-save.
         let mut b = Session { config: Some(Arc::new(WebConfig::new(s.clone()))), ..Default::default() };
@@ -642,14 +642,14 @@ mod tests {
         assert!(r.autosave.is_some());
         // Increment and Save sees the store's files.
         let fs = WebConfig::new(s.clone());
-        fs.files().write(Path::new("/A.ecproj"), b"{}").unwrap();
-        let next = effectcraft_engine::autosave::increment_path("/A.ecproj", |p| fs.files().is_file(Path::new(p)));
-        assert_eq!(next, "/A 2.ecproj");
+        fs.files().write(Path::new("/A.free-effect"), b"{}").unwrap();
+        let next = effectcraft_engine::autosave::increment_path("/A.free-effect", |p| fs.files().is_file(Path::new(p)));
+        assert_eq!(next, "/A 2.free-effect");
     }
 
     #[test]
     fn snapshot_meta_round_trips() {
-        let m = SnapshotMeta { path: Some("/p.ecproj".into()), dirty: true, state: Some(serde_json::json!({"activeComp": 3})), saved: 12.5 };
+        let m = SnapshotMeta { path: Some("/p.free-effect".into()), dirty: true, state: Some(serde_json::json!({"activeComp": 3})), saved: 12.5 };
         let t = serde_json::to_string(&m).unwrap();
         assert_eq!(serde_json::from_str::<SnapshotMeta>(&t).unwrap(), m);
         assert_eq!(serde_json::from_str::<SnapshotMeta>("{}").unwrap(), SnapshotMeta::default());

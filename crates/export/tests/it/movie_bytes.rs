@@ -100,7 +100,8 @@ fn h264_movie_bytes_are_pinned() {
     // House: FilmCraft v0.20.1's encoder (Freehold Film's house branch, patched in for upstream's
     // d5ead4ba pin) writes 1,889 bytes fewer; `h264_mp4_roundtrip` checks its frames decode as rendered.
     // Upstream v0.24.1 (FilmCraft d5ead4ba): (104_342, 17_327_612_315_319_115_693).
-    assert_eq!((data.len(), fnv1a(&data)), (102_453, 17_947_305_395_172_937_290), "H.264 MP4");
+    // Freehold: the tagged Freehold Film build's encoder note names Freehold Film (same length).
+    assert_eq!((data.len(), fnv1a(&data)), (102_453, 6_759_947_883_742_737_414), "H.264 MP4");
 }
 
 #[test]

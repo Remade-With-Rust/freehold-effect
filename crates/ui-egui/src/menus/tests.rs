@@ -259,7 +259,7 @@ fn renamed_label_shows_in_the_label_menu() {
 }
 
 /// Saving anything but a project asks the save dialog for that file's extension (#293): the
-/// project dialog, filtered to `.ecproj`, made macOS append `.ecproj` (`Frame.png.ecproj`).
+/// project dialog, filtered to `.free-effect`, made macOS append `.free-effect` (`Frame.png.free-effect`).
 /// Hosts with only the project dialog (the web) still get it, given the file name.
 #[test]
 fn save_dialogs_offer_the_file_extension() {
@@ -287,9 +287,9 @@ fn save_dialogs_offer_the_file_extension() {
             "file Frame.png [png]",
             "file Preview.mp4 [mp4]",
             "file Animation.json [json]",
-            "file Untitled Project.ecprojx [ecprojx]",
+            "file Untitled Project.free-effect-xml [free-effect-xml]",
             "file Collected Files []",
-            "project Untitled Project.ecproj",
+            "project Untitled Project.free-effect",
         ]
     );
     // Without the other dialog, the project one names any file.
@@ -310,7 +310,7 @@ fn save_as_dialogs_start_from_the_open_project() {
     app.session.execute("comp.new", json!({"name": "A", "width": 64, "height": 36, "frameRate": 30, "duration": 1})).unwrap();
     let ctx = egui::Context::default();
     let dir = std::env::temp_dir().join(format!("ec-save-as-name-{}", std::process::id()));
-    let project = dir.join("Intro.ecproj");
+    let project = dir.join("Intro.free-effect");
     app.session.path = Some(project.to_string_lossy().to_string());
     let asked: Rc<RefCell<Vec<String>>> = Rc::default();
     let (a, b) = (asked.clone(), asked.clone());
@@ -325,15 +325,15 @@ fn save_as_dialogs_start_from_the_open_project() {
     for id in ["file.saveAs", "file.saveCopy", "file.saveCopyAsXml"] {
         invoke(&mut app, &ctx, id, json!({})).unwrap();
     }
-    let xml = dir.join("Intro.ecprojx").to_string_lossy().to_string();
+    let xml = dir.join("Intro.free-effect-xml").to_string_lossy().to_string();
     // Save a Copy names another file: it would refuse to write over the open project.
-    assert_eq!(*asked.borrow(), ["project Intro.ecproj".to_string(), "project Intro copy.ecproj".into(), format!("file {xml} [ecprojx]")]);
+    assert_eq!(*asked.borrow(), ["project Intro.free-effect".to_string(), "project Intro copy.free-effect".into(), format!("file {xml} [free-effect-xml]")]);
     // An open XML project's XML copy is another file too.
-    app.session.path = Some(dir.join("Intro.ecprojx").to_string_lossy().to_string());
+    app.session.path = Some(dir.join("Intro.free-effect-xml").to_string_lossy().to_string());
     asked.borrow_mut().clear();
     invoke(&mut app, &ctx, "file.saveCopyAsXml", json!({})).unwrap();
-    let copy = dir.join("Intro copy.ecprojx").to_string_lossy().to_string();
-    assert_eq!(*asked.borrow(), [format!("file {copy} [ecprojx]")]);
+    let copy = dir.join("Intro copy.free-effect-xml").to_string_lossy().to_string();
+    assert_eq!(*asked.borrow(), [format!("file {copy} [free-effect-xml]")]);
     app.session.path = Some(project.to_string_lossy().to_string());
     // The non-blocking dialog gets the whole path, so it opens in the project's folder.
     let pending: Arc<Mutex<Vec<crate::FileDialog>>> = Arc::default();
@@ -341,7 +341,7 @@ fn save_as_dialogs_start_from_the_open_project() {
     app.hooks.file_dialog_async = Some(Box::new(move |dialog, _done| queue.lock().unwrap().push(dialog)));
     invoke(&mut app, &ctx, "file.saveAs", json!({})).unwrap();
     let dialog = pending.lock().unwrap().pop().expect("a dialog was shown");
-    assert_eq!(dialog, crate::FileDialog::Save { default: project.to_string_lossy().to_string(), ext: "ecproj".into(), project: true });
+    assert_eq!(dialog, crate::FileDialog::Save { default: project.to_string_lossy().to_string(), ext: "free-effect".into(), project: true });
 }
 
 /// File ▸ Scripts ▸ Recent Script Files and its key run a script again without a file dialog.
@@ -378,16 +378,16 @@ fn file_dialogs_can_answer_on_a_later_frame() {
     app.hooks.file_dialog_async = Some(Box::new(move |dialog, done| queue.lock().unwrap().push((dialog, done))));
     assert_eq!(invoke(&mut app, &ctx, "file.saveAs", json!({})).unwrap(), json!({"dialog": "file.saveAs"}));
     let (dialog, done) = pending.lock().unwrap().pop().expect("a dialog was shown");
-    assert_eq!(dialog, crate::FileDialog::Save { default: "Untitled Project.ecproj".into(), ext: "ecproj".into(), project: true });
+    assert_eq!(dialog, crate::FileDialog::Save { default: "Untitled Project.free-effect".into(), ext: "free-effect".into(), project: true });
     assert!(app.session.path.is_none(), "nothing saved until the dialog answers");
     let dir = std::env::temp_dir().join(format!("ec-dialog-answer-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("Answered.ecproj");
+    let path = dir.join("Answered.free-effect");
     // Answered from another thread, as the host's dialog does.
     std::thread::spawn(move || done(vec![path.to_string_lossy().to_string()])).join().unwrap();
     app.run_dialog_answers();
-    assert_eq!(app.session.path.as_deref(), Some(dir.join("Answered.ecproj").to_string_lossy().as_ref()));
-    assert!(dir.join("Answered.ecproj").is_file());
+    assert_eq!(app.session.path.as_deref(), Some(dir.join("Answered.free-effect").to_string_lossy().as_ref()));
+    assert!(dir.join("Answered.free-effect").is_file());
     // Cancelled: nothing runs.
     invoke(&mut app, &ctx, "comp.saveFrameAs", json!({})).unwrap();
     let (dialog, done) = pending.lock().unwrap().pop().expect("a dialog was shown");
@@ -667,7 +667,7 @@ fn opening_a_project_leaves_the_home_screen_whatever_its_composition_id() {
     app.session.execute("comp.new", json!({"name": "Saved", "width": 64, "height": 36, "duration": 1})).unwrap();
     let dir = std::env::temp_dir().join(format!("ec-home-open-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("Home.ecproj").to_string_lossy().to_string();
+    let path = dir.join("Home.free-effect").to_string_lossy().to_string();
     app.session.execute("file.saveAs", json!({"path": path})).unwrap();
     let comp = app.session.active_comp_id();
     // File ▸ Open with the path given (the menu path, `run_engine`).
@@ -793,7 +793,7 @@ fn only_the_import_dialogs_offer_projects() {
     let pending: Arc<Mutex<Vec<crate::FileDialog>>> = Arc::default();
     let queue = pending.clone();
     app.hooks.file_dialog_async = Some(Box::new(move |dialog, _done| queue.lock().unwrap().push(dialog)));
-    let projects = ["aep", "aepx", "ecproj", "ecprojx"];
+    let projects = ["aep", "aepx", "free-effect", "free-effect-xml"];
     for (id, offered) in [("file.import", true), ("file.importMultiple", true), ("file.replaceFootage", false)] {
         assert!(super::frontend::file_dialog(&mut app, id, &json!({})).is_some(), "{id} asks for a file");
         let Some(crate::FileDialog::Open { exts, .. }) = pending.lock().unwrap().pop() else { panic!("{id}: an Open dialog") };
@@ -804,7 +804,7 @@ fn only_the_import_dialogs_offer_projects() {
 }
 
 /// Picked After Effects projects that cannot be imported keep their errors next to the other
-/// files': a broken `.aep` and a broken `.ecproj` are both named in the status line.
+/// files': a broken `.aep` and a broken `.free-effect` are both named in the status line.
 #[test]
 fn picked_projects_report_every_error() {
     let mut app = EffectcraftApp::new(effectcraft_engine::Session::default());
@@ -812,13 +812,13 @@ fn picked_projects_report_every_error() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let aep = dir.join("broken.aep");
-    let ecproj = dir.join("broken.ecproj");
+    let ecproj = dir.join("broken.free-effect");
     std::fs::write(&aep, b"not an aep").unwrap();
     std::fs::write(&ecproj, b"not a project").unwrap();
     let paths = vec![aep.to_string_lossy().to_string(), ecproj.to_string_lossy().to_string()];
     super::frontend::dialog_answered(&mut app, crate::DialogAnswer { command: "file.import".into(), key: "paths", params: json!({}), paths: paths.clone() });
     let status = &app.ui.status;
-    assert!(status.contains("broken.aep") && status.contains("broken.ecproj"), "{status}");
+    assert!(status.contains("broken.aep") && status.contains("broken.free-effect"), "{status}");
     assert!(!status.contains('"'), "messages, not quoted JSON: {status}");
     assert!(app.dialog.is_none() && app.session.project.items.is_empty());
 
@@ -828,7 +828,7 @@ fn picked_projects_report_every_error() {
     app.hooks.pick_files = Some(Box::new(move |_: &[&str]| paths.clone()));
     let _ = invoke(&mut app, &ctx, "file.import", json!({}));
     let status = &app.ui.status;
-    assert!(status.contains("broken.aep") && status.contains("broken.ecproj"), "{status}");
+    assert!(status.contains("broken.aep") && status.contains("broken.free-effect"), "{status}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
