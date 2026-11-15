@@ -219,7 +219,10 @@ fn guessed_outside(project: &fp::Project, base_dir: Option<&str>) -> HashSet<Str
         if let fp::ItemKind::Media(m) = &it.kind
             && let fp::MediaRef::File { path } = &m.media
         {
-            if m.offline && !inside(path) {
+            // FilmCraft v0.20.1 no longer flags a guessed path offline (filmcraft#3997): a guess is
+            // the media its EDL reader made from a clip name or reel, which carries the `Tape Name`.
+            let is_guess = m.offline || it.metadata.contains_key("Tape Name");
+            if is_guess && !inside(path) {
                 guessed.insert(path.clone());
             } else {
                 named.insert(path.clone());

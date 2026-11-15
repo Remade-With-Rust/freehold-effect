@@ -124,16 +124,18 @@ fn still_hashes(build: Build) -> Vec<u64> {
     out
 }
 
+/// House (Remade With Rust): the PNGs of the 8 bpc project are rusty_png's bytes (its deflate differs from
+/// png 0.18's; `image_sequences_roundtrip` checks the pixels decode as rendered).
 /// [`still_hashes`] before float outputs skipped the HDR step: PNG, TIFF and Targa (8-bit
 /// writers, which keep compand / tone mapping) are byte for byte the same.
 const STILL_GOLDEN: [u64; 27] = [
-    0xd0cf67f45d6b6b68,
+    0x09b863fb8a3bb417, // house: rusty_png writes the 8 bpc PNGs (upstream 0xd0cf67f45d6b6b68)
     0x712d42f3e204cbdb,
     0x021dc457f259eb87,
-    0x88a16b1ca2db8805,
+    0x95b98470f95583db, // house: rusty_png (upstream 0x88a16b1ca2db8805)
     0xc6fb221b89179bdb,
     0x965636561aaabb87,
-    0x85c831b7694662db,
+    0x7574897c1637bb68, // house: rusty_png (upstream 0x85c831b7694662db)
     0x8875a5c5232a33db,
     0x42d8f3c110bd0987,
     0xd555a6850fe66f04,
@@ -164,13 +166,13 @@ fn eight_bit_stills_are_unchanged() {
 
 /// [`still_hashes`] of [`half_project`] before: premultiplied and RGB-over-background stills.
 const HALF_STILL_GOLDEN: [u64; 27] = [
-    0x3abd611ee63b7edd,
+    0x9f6b14c704464f21, // house: rusty_png (upstream 0x3abd611ee63b7edd)
     0x51e7ec0426773cdb,
     0xbee34abe9f0a3d87,
-    0x554c03dba915d290,
+    0xdbe5771ae62add5a, // house: rusty_png (upstream 0x554c03dba915d290)
     0xe98490fc826a7adb,
     0x0a0e77927bf1a187,
-    0x4f1c076634822d50,
+    0x50204b1a1ff335eb, // house: rusty_png (upstream 0x4f1c076634822d50)
     0xe790f474e05b3adb,
     0xe517c3136471a187,
     0x07cd5e73765539f9,

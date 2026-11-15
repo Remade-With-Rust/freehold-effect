@@ -97,7 +97,10 @@ fn h264_movie_bytes_are_pinned() {
     // FilmCraft 09aaf9b's encoder lists its settings in the first frame's user-data SEI (211
     // bytes where 0.1.1's name took 50): 161 bytes more than the FilmCraft 2c5ba7a pin. The encoder's
     // version string "0.8.0" -> "0.12.0" in that SEI adds one more byte (and one to the size fields).
-    assert_eq!((data.len(), fnv1a(&data)), (104_342, 17_327_612_315_319_115_693), "H.264 MP4");
+    // House: FilmCraft v0.20.1's encoder (Freehold Film's house branch, patched in for upstream's
+    // d5ead4ba pin) writes 1,889 bytes fewer; `h264_mp4_roundtrip` checks its frames decode as rendered.
+    // Upstream v0.24.1 (FilmCraft d5ead4ba): (104_342, 17_327_612_315_319_115_693).
+    assert_eq!((data.len(), fnv1a(&data)), (102_453, 17_947_305_395_172_937_290), "H.264 MP4");
 }
 
 #[test]

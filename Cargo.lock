@@ -2457,7 +2457,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-apv"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2467,7 +2467,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-av1"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "rayon",
  "thiserror 2.0.21",
@@ -2476,12 +2476,12 @@ dependencies = [
 [[package]]
 name = "filmcraft-avi"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 
 [[package]]
 name = "filmcraft-bitstream"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "craft-media",
 ]
@@ -2489,12 +2489,12 @@ dependencies = [
 [[package]]
 name = "filmcraft-cfb"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 
 [[package]]
 name = "filmcraft-codecs"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "craft-audio",
  "craft-media",
@@ -2536,7 +2536,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-color"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "serde",
 ]
@@ -2544,7 +2544,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-dng"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-picture",
  "image",
@@ -2555,7 +2555,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-dnx"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2565,7 +2565,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-frame"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-color",
  "filmcraft-time",
@@ -2576,7 +2576,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-geom"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "serde",
 ]
@@ -2584,7 +2584,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-h264"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2594,7 +2594,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-h264enc"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2604,7 +2604,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-hevc"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2614,7 +2614,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-interchange"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-cfb",
  "filmcraft-color",
@@ -2631,7 +2631,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-isobmff"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "craft-media",
 ]
@@ -2639,7 +2639,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-matroska"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "craft-media",
 ]
@@ -2647,7 +2647,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-media"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-color",
  "filmcraft-dng",
@@ -2663,7 +2663,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-mpeg2v"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "rayon",
  "thiserror 2.0.21",
@@ -2672,7 +2672,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-mpegts"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2680,7 +2680,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-mxf"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "chrono",
 ]
@@ -2688,7 +2688,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-picture"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "image",
  "rusty_gif",
@@ -2700,7 +2700,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-project"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-color",
  "filmcraft-geom",
@@ -2715,7 +2715,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-prores"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2725,7 +2725,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-time"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "serde",
 ]
@@ -2733,7 +2733,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-vp8"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2741,7 +2741,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-vp9"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=19b43863e9be8da1a9b98a739e3833abcf4c0a82#19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=3d8c9dfec7e24ab2b684d05783e4d541b4d36231#3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
