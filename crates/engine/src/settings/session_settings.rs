@@ -20,6 +20,7 @@ impl Session {
             }
         }
         crate::commands::scripts::load_script_settings(self);
+        crate::freehold_run::reflect(&mut self.prefs);
         self.prefs_changed();
         self.shortcuts_changed();
     }

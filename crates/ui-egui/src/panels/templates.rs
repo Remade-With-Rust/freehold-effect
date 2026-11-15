@@ -299,7 +299,7 @@ mod tests {
         for _ in 0..3 {
             frame(&mut app, &ctx);
         }
-        let mine = "user/Brand Intro.ectemplate";
+        let mine = "user/Brand Intro.free-effect-templatez";
         assert!(app.auto.find(&format!("home.templates.{mine}.delete")).is_some());
         assert!(app.template_thumbs.get(mine).is_some_and(Option::is_some));
         // Opening makes an untitled copy.

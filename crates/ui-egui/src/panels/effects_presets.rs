@@ -1,7 +1,7 @@
 //! Effects & Presets: search (matches highlighted), the contents menu (colour-depth / GPU
 //! filters, animation presets on/off, categories or alphabetical, refresh), Favorites (star an
 //! effect), Recently Used, "* Animation Presets" (EffectCraft's own text animation and transition
-//! presets and the user's `.ecpreset` files) and the effect categories. Double-click applies to the
+//! presets and the user's `.free-effect-preset` files) and the effect categories. Double-click applies to the
 //! selected layers; dragging an effect or an animation preset onto a layer (timeline, viewer,
 //! Effect Controls) applies it there.
 
@@ -33,16 +33,16 @@ pub fn presets_dir() -> Option<std::path::PathBuf> {
         return Some(d.into());
     }
     let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).ok()?;
-    Some(std::path::Path::new(&home).join("Documents").join("EffectCraft").join("Presets"))
+    Some(std::path::Path::new(&home).join("Documents").join("Freehold Effect").join("Presets"))
 }
 
-/// The `.ecpreset` files in `dir`, sorted by name.
+/// The `.free-effect-preset` files in `dir`, sorted by name.
 pub fn scan_presets(dir: &std::path::Path) -> Vec<PresetFile> {
     let Ok(rd) = std::fs::read_dir(dir) else { return vec![] };
     let mut v: Vec<PresetFile> = rd
         .filter_map(Result::ok)
         .map(|e| e.path())
-        .filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("ecpreset")))
+        .filter(|p| p.extension().and_then(|x| x.to_str()).is_some_and(effectcraft_project::freehold::is_preset_ext))
         .filter_map(|p| Some(PresetFile { name: p.file_stem()?.to_string_lossy().to_string(), path: p.to_string_lossy().to_string() }))
         .collect();
     v.sort_by_key(|p| p.name.to_lowercase());
@@ -679,7 +679,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         }
     }
 
-    // * Animation Presets: our own presets (Text, Transitions…) and the user's .ecpreset files.
+    // * Animation Presets: our own presets (Text, Transitions…) and the user's .free-effect-preset files.
     if view.presets {
         let text: Vec<(String, String)> =
             effectcraft_engine::text_presets().into_iter().filter(|(_, n)| query.is_empty() || n.to_lowercase().contains(&query)).collect();
@@ -863,7 +863,7 @@ mod tests {
     fn scans_user_preset_files() {
         let d = std::env::temp_dir().join(format!("ec-presets-test-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
-        std::fs::write(d.join("Zoom In.ecpreset"), "{}").unwrap();
+        std::fs::write(d.join("Zoom In.free-effect-preset"), "{}").unwrap();
         std::fs::write(d.join("bounce.ECPRESET"), "{}").unwrap();
         std::fs::write(d.join("notes.txt"), "").unwrap();
         let v = scan_presets(&d);
@@ -883,7 +883,7 @@ mod tests {
         let first = user_presets(&ctx, false, scan);
         assert_eq!(first.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["bounce", "Zoom In"]);
         std::fs::remove_file(d.join("bounce.ECPRESET")).unwrap();
-        std::fs::write(d.join("Another.ecpreset"), "{}").unwrap();
+        std::fs::write(d.join("Another.free-effect-preset"), "{}").unwrap();
         set_time(5.999);
         let hit = user_presets(&ctx, false, scan);
         assert!(Arc::ptr_eq(&first, &hit));
@@ -892,7 +892,7 @@ mod tests {
         set_time(6.0);
         let expired = user_presets(&ctx, false, scan);
         assert_eq!(expired.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Another", "Zoom In"]);
-        std::fs::remove_file(d.join("Another.ecpreset")).unwrap();
+        std::fs::remove_file(d.join("Another.free-effect-preset")).unwrap();
         let refreshed = user_presets(&ctx, true, scan);
         assert_eq!(refreshed.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Zoom In"]);
         assert_eq!(scans.get(), 3);
@@ -905,7 +905,7 @@ mod tests {
     fn user_preset_cache_benchmark() {
         let ctx = egui::Context::default();
         let files = user_presets(&ctx, false, || {
-            (0..1000).map(|i| PresetFile { name: format!("Preset {i:04}"), path: format!("/presets/Preset {i:04}.ecpreset") }).collect()
+            (0..1000).map(|i| PresetFile { name: format!("Preset {i:04}"), path: format!("/presets/Preset {i:04}.free-effect-preset") }).collect()
         });
         assert_eq!(files.first().unwrap().name, "Preset 0000");
         assert_eq!(files.last().unwrap().name, "Preset 0999");

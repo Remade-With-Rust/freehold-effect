@@ -337,6 +337,10 @@ pub(crate) fn forget_closed_panels(s: &Session, before: &[String]) {
 /// quit (frontends call it once at launch). Panels whose script is gone or fails are reported
 /// and forgotten; the others still open.
 fn restore_panels(s: &mut Session, _: &Value) -> Result<Value> {
+    // Freehold: panels reopen at start only while startup scripts are on (FH-21).
+    if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Scripts) {
+        return Ok(json!({"opened": [], "failed": [], "off": effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Scripts)}));
+    }
     let (mut opened, mut failed) = (vec![], vec![]);
     for name in remembered_panels(s) {
         let r = match script_code(s, &name, Some(true)) {
@@ -351,6 +355,7 @@ fn restore_panels(s: &mut Session, _: &Value) -> Result<Value> {
             }
         }
     }
+    opened.iter().for_each(|_| effectcraft_project::freehold::run::note_ran(effectcraft_project::freehold::run::Switch::Scripts));
     Ok(json!({"opened": opened, "failed": failed}))
 }
 
@@ -423,14 +428,14 @@ fn run_folder(s: &mut Session, dir: &str, quitting: bool) -> Value {
 /// `file.runStartupScripts`: run the scripts in `Scripts/Startup` (frontends call it once at
 /// launch, before a project opens).
 fn run_startup(s: &mut Session, _: &Value) -> Result<Value> {
-    Ok(run_folder(s, STARTUP_DIR, false))
+    crate::freehold_run::scripts_or_refuse(|| run_folder(s, STARTUP_DIR, false))
 }
 
 /// `file.runShutdownScripts`: close the project, then run the scripts in `Scripts/Shutdown`
 /// (frontends call it as the app quits, after the unsaved-changes prompt).
 fn run_shutdown(s: &mut Session, _: &Value) -> Result<Value> {
     s.replace_project(effectcraft_project::Project::default(), None);
-    Ok(run_folder(s, SHUTDOWN_DIR, true))
+    crate::freehold_run::scripts_or_refuse(|| run_folder(s, SHUTDOWN_DIR, true))
 }
 
 /// Window ▸ `<ScriptUI panel>`: run the panel script (or bring its panel forward).
@@ -506,7 +511,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Restore ScriptUI Panels",
             [],
             None,
-            "{} → reopens the ScriptUI panels open when EffectCraft last quit (frontends call it at launch) → {opened: [name], failed: [{name, error}]}",
+            "{} → reopens the ScriptUI panels open when Freehold Effect last quit (frontends call it at launch) → {opened: [name], failed: [{name, error}]}",
             always,
             restore_panels
         ),

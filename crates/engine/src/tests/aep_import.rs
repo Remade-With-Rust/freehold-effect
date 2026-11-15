@@ -178,7 +178,7 @@ fn the_import_menu_groups_the_project_imports() {
             "Multiple Files...",
             "Adobe After Effects Project...",
             "Adobe Premiere Pro Project...",
-            "EffectCraft Project...",
+            "Freehold Effect Project...",
             "Vanishing Point (.vpe)...",
             "Placeholder...",
             "Solid...",
@@ -195,7 +195,7 @@ fn the_import_menu_groups_the_project_imports() {
 #[test]
 fn file_import_takes_after_effects_projects() {
     assert!(crate::cmd::is_aep_path("/a/Intro.aep") && crate::cmd::is_aep_path("/a/Intro.AEPX"));
-    assert!(!crate::cmd::is_aep_path("/a/Intro.ecproj") && !crate::cmd::is_aep_path("/a/aep") && !crate::cmd::is_aep_path("/a/clip.aep.mp4"));
+    assert!(!crate::cmd::is_aep_path("/a/Intro.free-effect") && !crate::cmd::is_aep_path("/a/aep") && !crate::cmd::is_aep_path("/a/clip.aep.mp4"));
     let dir = std::env::temp_dir().join(format!("ec-file-import-aep-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();

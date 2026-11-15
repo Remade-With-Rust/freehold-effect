@@ -71,7 +71,8 @@ fn models_are_listed_chosen_and_verified() {
         assert_eq!(ids, expect);
         let m = &list["models"][1];
         assert_eq!((m["licence"].as_str(), m["installed"].as_bool()), (Some("Apache-2.0"), Some(false)));
-        assert!(m["url"].as_str().unwrap().starts_with("https://") && !m["authors"].as_str().unwrap().is_empty());
+        // Freehold: no model is downloaded (FH-21); its source page is still named.
+        assert!(m["url"].as_str().unwrap().is_empty() && !m["authors"].as_str().unwrap().is_empty());
         // Unknown ids, the other task's models and files that aren't the published weights are
         // refused.
         let other = if task == Task::Mask { "mediapipe-face" } else { "mobilesam" };

@@ -390,7 +390,7 @@ fn collect_files(s: &mut Session, p: &Value) -> Result<Value> {
         .and_then(|p| std::path::Path::new(p).file_stem())
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_else(|| "Untitled Project".into());
-    let out = format!("{folder}/{stem}.ecproj");
+    let out = format!("{folder}/{stem}.free-effect");
     // Where every copy goes, before anything is made: a copy never lands on a file the project
     // reads (other footage, a proxy, the project file itself), and then nothing is written.
     let protected = s.protected_files();

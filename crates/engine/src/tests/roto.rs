@@ -944,7 +944,7 @@ fn saved_project(name: &str) -> (Session, LayerId, u64, String) {
     assert_eq!(r.unwrap()["frames"], 21);
     let dir = std::env::temp_dir().join(format!("ec-roto-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("tracked.ecproj").to_string_lossy().to_string();
+    let path = dir.join("tracked.free-effect").to_string_lossy().to_string();
     s.execute_checked("file.saveAs", json!({"path": path})).unwrap();
     let saved = std::fs::read_to_string(&path).unwrap();
     assert!(saved.contains("sam2.1-hiera-tiny"), "the project file carries the tracking and the model that made it");

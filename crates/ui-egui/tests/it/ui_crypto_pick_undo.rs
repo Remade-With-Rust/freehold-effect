@@ -1046,7 +1046,7 @@ fn esc_mid_sequence_and_undo_across_revert_open_and_new() {
     run_step(&mut h, &f, &mut m, dims, &Pick(ctr(2, 2), Modifiers::SHIFT, "c2_2"), 11);
     run_step(&mut h, &f, &mut m, dims, &Esc, 12);
     // Saved, then one more pick, then Revert: the saved state, no history, still a sane pick.
-    let path = f.dir.join("saved.ecproj");
+    let path = f.dir.join("saved.free-effect");
     h.state_mut().session.execute("file.save", json!({"path": path.to_string_lossy()})).unwrap();
     let saved = m.state().clone();
     run_step(&mut h, &f, &mut m, dims, &Arm(pl), 13);
@@ -1243,7 +1243,7 @@ fn a_new_or_opened_project_ends_the_pick() {
     let (s, f) = session("stale", 320, 180, false, false);
     let mut h = harness(s, vec2(1400.0, 860.0));
     let path = f.dir.join("plate.exr").to_string_lossy().to_string();
-    let saved = f.dir.join("saved.ecproj").to_string_lossy().to_string();
+    let saved = f.dir.join("saved.free-effect").to_string_lossy().to_string();
     h.state_mut().session.execute("file.save", json!({"path": saved})).unwrap();
     // Open (the same file, as Revert does).
     arm(&mut h, &f, f.plate);

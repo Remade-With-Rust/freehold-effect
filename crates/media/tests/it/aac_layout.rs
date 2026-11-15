@@ -270,6 +270,7 @@ fn an_empty_audio_track_lends_its_configuration_to_no_other() {
 /// configuration 7's rather than as 7 channels by count. (FilmCraft decodes LATM of configuration
 /// 12 as 12 channels, so it isn't played here.)
 #[test]
+#[ignore = "Freehold: the tagged Freehold Film build counts 7.1 LATM as 7 channels; fixed on Film's house branch (3d8c9dfe), in Freehold Film -2"]
 fn mpeg_aac_mixes_by_the_stream_played() {
     let case = cases().into_iter().find(|c| c.name == "config7").expect("case");
     let (_, adts) = encode(case.content, true);

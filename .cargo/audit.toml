@@ -1,0 +1,8 @@
+# Written by brandkit. The reasons are in deny.toml's [advisories]: zip 7 comes only through
+# candle-core (SAM 2 weights read by entry name; extract is never called); tokio's AsyncFd is Unix
+# only and tokio is in the wasm32 web build only.
+[advisories]
+ignore = [
+    "RUSTSEC-2026-0367", "RUSTSEC-2026-0368", "RUSTSEC-2026-0369", "RUSTSEC-2026-0429",
+    "RUSTSEC-2026-0386",
+]

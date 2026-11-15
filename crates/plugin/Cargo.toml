@@ -1,6 +1,6 @@
 [package]
 name = "effectcraft-plugin"
-description = "EffectCraft effect plug-ins: loads sandboxed WebAssembly effect modules (WebAssembly ABI v1 and v2) into the effect registry"
+description = "Freehold Effect effect plug-ins: loads sandboxed WebAssembly effect modules (WebAssembly ABI v1 and v2) into the effect registry"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -16,6 +16,8 @@ wasm = ["dep:wasmi"]
 
 [dependencies]
 effectcraft-effects = { workspace = true }
+# Freehold: the switch that keeps plug-ins off until turned on.
+effectcraft-project = { workspace = true }
 serde_json = { workspace = true }
 wasmi = { workspace = true, optional = true }
 
