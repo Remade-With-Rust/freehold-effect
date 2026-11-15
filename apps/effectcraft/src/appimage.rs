@@ -11,6 +11,11 @@ use std::path::{Path, PathBuf};
 
 pub const APP_ID: &str = "ai.storyteller.effectcraft";
 
+/// The 256 px app icon (Windows, Linux; the desktop integration below installs it too), named after
+/// the app ID.
+#[cfg(not(target_os = "macos"))]
+pub const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.effectcraft.png");
+
 /// Marks entries this module wrote (it never touches others).
 const MARKER: &str = "X-EffectCraft-AppImage=true";
 
