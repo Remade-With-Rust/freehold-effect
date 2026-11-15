@@ -142,7 +142,8 @@ fn jpeg_decodes_within_three_levels_of_image() {
 fn a_jpeg_missing_its_end_marker_still_opens() {
     let jpeg = jpeg_of(&gradient(32, 32, false), 80);
     let cut = &jpeg[..jpeg.len() - 2];
-    assert_eq!(load(cut).unwrap().as_bytes(), load(&jpeg).unwrap().as_bytes());
+    // A file cut short goes to zune-jpeg (through image), as EffectCraft always showed it.
+    assert_eq!(load(cut).unwrap(), image::load_from_memory(cut).unwrap());
 }
 
 #[test]

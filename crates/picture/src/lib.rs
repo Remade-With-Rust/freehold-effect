@@ -342,9 +342,9 @@ impl Jpeg {
 #[derive(Debug)]
 pub struct JpegError {
     pub error: ImageError,
-    /// The file has damaged entropy-coded data ("failed to decode huffman code") or ends before its
-    /// picture does, even with an end-of-image marker added. zune-jpeg, which `image` used before,
-    /// conceals both and still shows a picture, so callers fall back to it for these only.
+    /// rusty_jpeg refused the file (damaged data, a file cut short, a coding it doesn't read).
+    /// zune-jpeg, which `image` used before, still shows such files, so callers fall back to it
+    /// per file (PhotoCraft's and FilmCraft's house rule). Only a picture over the limits is not.
     pub concealable: bool,
 }
 
@@ -354,12 +354,10 @@ impl std::fmt::Display for JpegError {
     }
 }
 
-fn concealable(e: &rusty_jpeg::decode::Error) -> bool {
-    match e {
-        rusty_jpeg::decode::Error::UnexpectedEof => true,
-        rusty_jpeg::decode::Error::Format(msg) => msg.contains("failed to decode huffman code"),
-        _ => false,
-    }
+/// Every refusal by rusty_jpeg goes to zune-jpeg, which shows a damaged or cut-short file the way
+/// EffectCraft always showed it (FilmCraft's house glue, filmcraft-picture `decode_jpeg`).
+fn concealable(_e: &rusty_jpeg::decode::Error) -> bool {
+    true
 }
 
 /// A JPEG's header with rusty_jpeg; `None` when only zune-jpeg can read it (see [`JpegError`]).
@@ -377,9 +375,8 @@ fn jpeg_header(data: &[u8]) -> Option<ImageResult<Header>> {
 }
 
 /// Decode a JPEG with rusty_jpeg, refusing it before decoding when a side is over `max_side` (no
-/// other limit, as zune-jpeg read them for the PDF reader). A file whose data stops early, often
-/// only its end-of-image marker missing, is decoded again with the marker added, as zune-jpeg
-/// read such files.
+/// other limit, as zune-jpeg read them for the PDF reader). A file rusty_jpeg refuses, a file cut
+/// short among them, is an error that callers send to zune-jpeg ([`JpegError::concealable`]).
 pub fn decode_jpeg(data: &[u8], max_side: Option<u32>) -> Result<Jpeg, JpegError> {
     jpeg(data, &Limits::no_limits(), max_side)
 }
@@ -420,17 +417,8 @@ fn jpeg(data: &[u8], limits: &Limits, max_side: Option<u32>) -> Result<Jpeg, Jpe
         let orientation = orientation_of(dec.exif_data());
         Ok(Jpeg { width: u32::from(info.width), height: u32::from(info.height), format: info.pixel_format, pixels, orientation })
     };
-    match run(data) {
-        Ok(j) => Ok(j),
-        // The data stopped early while decoding: try again with an end-of-image marker added.
-        Err((Some(Error::UnexpectedEof), _)) => {
-            let mut padded = Vec::with_capacity(data.len() + 2);
-            padded.extend_from_slice(data);
-            padded.extend_from_slice(&[0xFF, 0xD9]);
-            run(&padded).map_err(|(_, e)| e)
-        }
-        Err((_, e)) => Err(e),
-    }
+    // A file cut short (`UnexpectedEof`) is refused like any other: zune-jpeg shows it as before.
+    run(data).map_err(|(_, e)| e)
 }
 
 /// 8-bit RGB as a baseline JPEG at `quality` (1-100), chroma at full resolution (4:4:4), as
