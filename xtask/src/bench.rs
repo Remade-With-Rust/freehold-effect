@@ -462,14 +462,14 @@ fn generate(bin: &Path, dir: &Path, name: &str, regen: bool) -> Result<Scenario,
         start: 0.0,
     };
     match name {
-        "demo" => Ok(Scenario { name: name.into(), source: vec!["--demo".into()], comp: "EffectCraft Intro".into(), fps: 30_000.0 / 1001.0, start: 0.0 }),
+        "demo" => Ok(Scenario { name: name.into(), source: vec!["--demo".into()], comp: "Freehold Effect Intro".into(), fps: 30_000.0 / 1001.0, start: 0.0 }),
         "layers" => {
-            build_project(bin, &layers_cmds(), &projects.join("layers.ecproj"))?;
-            Ok(project("layers.ecproj", "Layers"))
+            build_project(bin, &layers_cmds(), &projects.join("layers.free-effect"))?;
+            Ok(project("layers.free-effect", "Layers"))
         }
         "precomps" => {
-            build_project(bin, &precomps_cmds(), &projects.join("precomps.ecproj"))?;
-            Ok(project("precomps.ecproj", "Main"))
+            build_project(bin, &precomps_cmds(), &projects.join("precomps.free-effect"))?;
+            Ok(project("precomps.free-effect", "Main"))
         }
         "footage" => {
             let media = projects.join("media");
@@ -478,7 +478,7 @@ fn generate(bin: &Path, dir: &Path, name: &str, regen: bool) -> Result<Scenario,
             if regen || !seq_first.exists() || !clip.exists() || !still.exists() {
                 let _ = std::fs::remove_dir_all(&media);
                 std::fs::create_dir_all(&seq_dir).map_err(|e| e.to_string())?;
-                let src = projects.join("footage-source.ecproj");
+                let src = projects.join("footage-source.free-effect");
                 build_project(bin, &footage_source_cmds(), &src)?;
                 let render = |args: &[&str], out: &Path| cli(Command::new(bin).arg("--project").arg(&src).args(args).arg("--out").arg(out));
                 render(&["render", "--comp", "Source", "--format", "png", "--start", "0", "--end", "2"], &seq_dir.join("src.png"))?;
@@ -488,8 +488,8 @@ fn generate(bin: &Path, dir: &Path, name: &str, regen: bool) -> Result<Scenario,
                     return Err(format!("{}: the sequence render wrote no first frame", seq_first.display()));
                 }
             }
-            build_project(bin, &footage_cmds(&seq_first, &clip, &still), &projects.join("footage.ecproj"))?;
-            Ok(project("footage.ecproj", "Footage"))
+            build_project(bin, &footage_cmds(&seq_first, &clip, &still), &projects.join("footage.free-effect"))?;
+            Ok(project("footage.free-effect", "Footage"))
         }
         other => Err(format!("unknown scenario `{other}` (demo, layers, precomps, footage)")),
     }
@@ -1329,7 +1329,7 @@ mod tests {
         assert_eq!(o.bin.as_deref(), Some(Path::new("/x/cli")));
         assert!(o.quick);
         assert_eq!(o.scenarios, Some(vec!["demo".to_string(), "layers".to_string()]));
-        assert!(parse_opts(&a("--project p.ecproj")).is_err(), "--project needs --comp");
+        assert!(parse_opts(&a("--project p.free-effect")).is_err(), "--project needs --comp");
         assert!(parse_opts(&a("--with new.jsonl")).is_err(), "--with needs --compare");
         assert!(parse_opts(&a("--frames 0")).is_err());
         assert!(parse_opts(&a("--bogus")).is_err());

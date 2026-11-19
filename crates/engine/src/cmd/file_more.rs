@@ -390,7 +390,7 @@ fn collect_files(s: &mut Session, p: &Value) -> Result<Value> {
         .and_then(|p| std::path::Path::new(p).file_stem())
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_else(|| "Untitled Project".into());
-    let out = format!("{folder}/{stem}.ecproj");
+    let out = format!("{folder}/{stem}.free-effect");
     // Where every copy goes, before anything is made: a copy never lands on a file the project
     // reads (other footage, a proxy, the project file itself), and then nothing is written.
     let protected = s.protected_files();
@@ -460,7 +460,12 @@ fn collect_files(s: &mut Session, p: &Value) -> Result<Value> {
             f.sequence = new_paths;
         }
     }
-    s.write_output_with(&protected, &out, proj.to_json().as_bytes())?;
+    // Freehold: proxies are collected too (or left out when their file can't be read), and every
+    // path is stored relative to the collected project
+    let (proxies, proxy_errors) = crate::freehold_paths::collect_proxies(s.services.as_ref(), &mut proj, &folder, &mut |dst, bytes| s.write_output_with(&protected, dst, bytes).map_err(|e| e.to_string()));
+    copied += proxies;
+    errors.extend(proxy_errors);
+    s.write_output_with(&protected, &out, crate::freehold_paths::for_file(&proj, Some(&out)).to_json().as_bytes())?;
     s.toast(format!("Collected {copied} file(s) into {folder}"));
     Ok(json!({"project": out, "copied": copied, "errors": errors}))
 }

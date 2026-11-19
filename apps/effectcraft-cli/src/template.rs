@@ -24,7 +24,7 @@ pub(super) fn validate(cmd: &str, args: &Args) -> Result<(), Failure> {
         return usage_err("--template renders a new instance; it cannot be combined with --project, --demo, --bridge, --queue or --comp");
     }
     if !args.pos.is_empty() {
-        return usage_err("template rendering takes --template FILE.ectemplate, without positional arguments");
+        return usage_err("template rendering takes --template FILE.free-effect-templatez, without positional arguments");
     }
     if cmd == "render" && args.opt("--out").is_none() {
         return usage_err("render: --out FILE is required (or --queue)");

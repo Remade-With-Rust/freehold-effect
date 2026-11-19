@@ -26,7 +26,8 @@ impl EffectcraftApp {
         }
         for (req, deadline) in reqs {
             let reply = req.reply.clone();
-            match control::handle(self, ctx, &req, now) {
+            // Freehold: the control channel is an agent: its opens ask nobody and teach the link cache nothing
+            match effectcraft_engine::freehold_paths::as_agent(|| control::handle(self, ctx, &req, now)) {
                 control::Outcome::Done(v) => {
                     let _ = reply.send(v);
                 }

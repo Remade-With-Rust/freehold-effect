@@ -14,7 +14,7 @@ fn clipboard_text(s: &effectcraft_engine::Session) -> String {
     if let Some(text) = &st.keyframe_text {
         return text.clone();
     }
-    let n = |n: usize, one: &str, many: &str| format!("EffectCraft: {n} {}", if n == 1 { one } else { many });
+    let n = |n: usize, one: &str, many: &str| format!("Freehold Effect: {n} {}", if n == 1 { one } else { many });
     if st.clip_is_keys && !st.key_clipboard.is_empty() {
         n(st.key_clipboard.iter().map(|c| c.keys.len()).sum(), "keyframe", "keyframes")
     } else if !st.effect_clipboard.is_empty() {
@@ -24,7 +24,7 @@ fn clipboard_text(s: &effectcraft_engine::Session) -> String {
     } else if !st.mask_clipboard.is_empty() {
         n(st.mask_clipboard.len(), "mask", "masks")
     } else if st.link_clipboard.is_some() {
-        "EffectCraft: property links".into()
+        "Freehold Effect: property links".into()
     } else {
         n(st.clipboard.len(), "layer", "layers")
     }
@@ -602,6 +602,8 @@ pub fn frontend(app: &mut EffectcraftApp, ctx: &egui::Context, id: &str, p: Valu
             }
             json!({"revealed": found.len()})
         }
+        // Freehold: a person opened a project with missing footage: Relink Missing Footage asks for a folder
+        effectcraft_engine::freehold_paths::ASK => crate::menus::invoke(app, ctx, "file.relinkFootage", json!({}))?,
         _ => return Err(format!("`{id}` is not a frontend command")),
     })
 }
@@ -629,17 +631,17 @@ pub(super) fn file_dialog(app: &mut EffectcraftApp, id: &str, params: &Value) ->
     let (key, ask) = match id {
         // Projects too, as After Effects' File… takes an .aep: they import as projects
         // (`run_with_picked`, and `file.import` for EffectCraft projects).
-        "file.import" | "file.importMultiple" => ("paths", Ask::Import(&["aep", "aepx", "ecproj", "ecprojx"])),
+        "file.import" | "file.importMultiple" => ("paths", Ask::Import(&["aep", "aepx", effectcraft_project::freehold::PROJECT_EXTENSION, effectcraft_project::freehold::XML_EXTENSION, effectcraft_project::freehold::OLD_PROJECT_EXTENSION, effectcraft_project::freehold::OLD_XML_EXTENSION])),
         "file.open" => ("path", Ask::OpenProject),
-        "file.save" if app.session.path.is_none() => ("path", Ask::Save(project_as("", "ecproj"))),
-        "file.saveAs" => ("path", Ask::Save(project_as("", "ecproj"))),
-        "file.saveCopy" => ("path", Ask::Save(project_as(" copy", "ecproj"))),
+        "file.save" if app.session.path.is_none() => ("path", Ask::Save(project_as("", "free-effect"))),
+        "file.saveAs" => ("path", Ask::Save(project_as("", "free-effect"))),
+        "file.saveCopy" => ("path", Ask::Save(project_as(" copy", "free-effect"))),
         "comp.saveFrameAs" => ("path", Ask::Save("Frame.png".into())),
         "comp.saveFrameAsPsd" => ("path", Ask::Save("Frame.psd".into())),
         "comp.saveFrameAsExr" => ("path", Ask::Save("Frame.exr".into())),
         "file.watchFolder" if params.get("stop").is_none() => ("folder", Ask::Save("Watch Folder".into())),
-        "anim.savePreset" => ("path", Ask::Save("Preset.ecpreset".into())),
-        "anim.applyPreset" => ("path", Ask::Open(&["ecpreset", "json"])),
+        "anim.savePreset" => ("path", Ask::Save("Preset.free-effect-preset".into())),
+        "anim.applyPreset" => ("path", Ask::Open(&[effectcraft_project::freehold::PRESET_EXTENSION, effectcraft_project::freehold::OLD_PRESET_EXTENSION, "json"])),
         "view.exportGuides" => ("path", Ask::Save("Guides.json".into())),
         "view.importGuides" => ("path", Ask::Open(&["json"])),
         "camera.exportBlender" => ("path", Ask::Save("Tracked Scene.py".into())),
@@ -647,7 +649,7 @@ pub(super) fn file_dialog(app: &mut EffectcraftApp, id: &str, params: &Value) ->
         "file.exportAep" => ("path", Ask::Save("Project.aep".into())),
         "file.importLottie" => ("path", Ask::Open(&["json", "lottie"])),
         "file.importAep" => ("path", Ask::Open(&["aep", "aepx"])),
-        "file.importProject" => ("path", Ask::Open(&["ecproj", "ecprojx"])),
+        "file.importProject" => ("path", Ask::Open(&[effectcraft_project::freehold::PROJECT_EXTENSION, effectcraft_project::freehold::XML_EXTENSION, effectcraft_project::freehold::OLD_PROJECT_EXTENSION, effectcraft_project::freehold::OLD_XML_EXTENSION])),
         "file.importTimeline" => ("path", Ask::Open(&["xml", "fcpxml", "otio", "edl", "aaf", "omf"])),
         "render.saveCurrentPreview" => ("path", Ask::Save("Preview.mp4".into())),
         "file.runScript" if params.get("name").is_none() && params.get("recent").is_none() => ("path", Ask::Open(&["jsx", "js", "jsonl", "json", "txt"])),
@@ -657,16 +659,19 @@ pub(super) fn file_dialog(app: &mut EffectcraftApp, id: &str, params: &Value) ->
         "effect.plugins.install" if params.get("folder").is_none() && params.get("path").is_none() => ("path", Ask::Open(&["wasm"])),
         "effect.helpers.load" => ("path", Ask::Folder),
         "file.replaceFootage" => ("path", Ask::Import(&[])),
+        "file.relinkFootage" if effectcraft_engine::freehold_paths::agent_channel() && params.get("folder").is_none() => {
+            return Some(Err("pass `folder`: an agent is never shown a folder dialog".into()));
+        }
         "file.relinkFootage" => ("folder", Ask::Folder),
         "file.collectFiles" => ("folder", Ask::Save("Collected Files".into())),
         // An open XML project gets ` copy` too: the copy never writes over the open file.
         "file.saveCopyAsXml" => {
-            let xml = app.session.path.as_deref().and_then(|p| std::path::Path::new(p).extension()).is_some_and(|e| e.eq_ignore_ascii_case("ecprojx"));
-            ("path", Ask::Save(project_as(if xml { " copy" } else { "" }, "ecprojx")))
+            let xml = app.session.path.as_deref().and_then(|p| std::path::Path::new(p).extension()).and_then(|e| e.to_str()).is_some_and(effectcraft_project::freehold::is_xml_ext);
+            ("path", Ask::Save(project_as(if xml { " copy" } else { "" }, "free-effect-xml")))
         }
         "keys.rpfCameraImport" => ("path", Ask::Open(&["json", "csv", "txt"])),
-        "essential.exportTemplate" => ("path", Ask::Save("Template.ectemplate".into())),
-        "essential.importTemplate" => ("path", Ask::Open(&["ectemplate"])),
+        "essential.exportTemplate" => ("path", Ask::Save("Template.free-effect-templatez".into())),
+        "essential.importTemplate" => ("path", Ask::Open(&[effectcraft_project::freehold::TEMPLATE_EXTENSION, effectcraft_project::freehold::OLD_TEMPLATE_EXTENSION])),
         "file.setProxy" => ("path", Ask::OpenFootage(&["png", "jpg", "jpeg", "gif", "webp", "tif", "tiff", "bmp", "tga", "exr"])),
         _ => return None,
     };

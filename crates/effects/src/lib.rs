@@ -31,6 +31,7 @@ mod distort3;
 pub mod distort4;
 pub mod face_track;
 pub mod fidelity;
+pub mod freehold_files;
 mod generate;
 mod generate2;
 mod generate3;

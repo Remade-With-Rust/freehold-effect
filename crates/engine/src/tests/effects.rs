@@ -583,7 +583,7 @@ fn opening_an_old_project_upgrades_effect_instances() {
     }
     let dir = std::env::temp_dir().join(format!("ec-upgrade-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("old.ecproj").to_string_lossy().to_string();
+    let path = dir.join("old.free-effect").to_string_lossy().to_string();
     std::fs::write(&path, old.to_json()).unwrap();
     let mut s2 = Session::default();
     s2.execute("file.open", json!({"path": path})).unwrap();
@@ -660,7 +660,7 @@ fn opening_a_schema_1_project_moves_shape_layer_effect_points_into_effect_space(
     assert!(old.contains("\"schema\": 1"));
     let dir = std::env::temp_dir().join(format!("ec-effect-space-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("old.ecproj").to_string_lossy().to_string();
+    let path = dir.join("old.free-effect").to_string_lossy().to_string();
     std::fs::write(&path, old).unwrap();
     let mut s2 = Session::default();
     s2.execute("file.open", json!({"path": path})).unwrap();
@@ -757,7 +757,7 @@ fn preset_round_trips_effect_properties_by_match_name() {
         s.execute("prop.set", json!({"layer": a, "path": format!("effects/#{n}/slider"), "value": value})).unwrap();
     }
     for n in [1, 2] {
-        let path = std::env::temp_dir().join(format!("ec-1746-{}-{n}.ecpreset", std::process::id())).to_string_lossy().to_string();
+        let path = std::env::temp_dir().join(format!("ec-1746-{}-{n}.free-effect-preset", std::process::id())).to_string_lossy().to_string();
         s.execute("prop.select", json!({"layer": a, "path": format!("effects/#{n}/slider")})).unwrap();
         s.execute("anim.savePreset", json!({"path": path})).unwrap();
         let saved = std::fs::read_to_string(&path).unwrap();
@@ -805,7 +805,7 @@ fn applying_an_old_preset_upgrades_its_effects_and_property_paths() {
 
 /// Save the selected effects and properties as a preset, then apply it to `target` at `at`.
 fn save_and_apply_preset(s: &mut Session, name: &str, selected: Vec<(LayerId, u64)>, target: u64, at: f64) -> serde_json::Value {
-    let path = std::env::temp_dir().join(format!("ec-1971-{name}-{}.ecpreset", std::process::id())).to_string_lossy().to_string();
+    let path = std::env::temp_dir().join(format!("ec-1971-{name}-{}.free-effect-preset", std::process::id())).to_string_lossy().to_string();
     s.state.selected_props = selected;
     s.execute("anim.savePreset", json!({"path": path})).unwrap();
     s.execute("time.set", json!({"time": at})).unwrap();

@@ -703,7 +703,7 @@ fn project_settings_frame_count_starts_at_one() {
 
     let dir = std::env::temp_dir().join(format!("ec-frame-start-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("count.ecproj").to_string_lossy().to_string();
+    let path = dir.join("count.free-effect").to_string_lossy().to_string();
     s.execute("file.save", json!({"path": path})).unwrap();
     let mut reopened = Session::default();
     reopened.execute("file.open", json!({"path": path})).unwrap();

@@ -8,7 +8,7 @@ version = "0.24.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/storytold/effectcraft"
+repository = "https://mata.network/help"
 
 [workspace.dependencies]
 # Remade With Rust: pure-Rust allocator (a double free aborts instead of handing one block to
@@ -267,8 +267,8 @@ codegen-units = 1
 [patch.crates-io]
 # Remade With Rust: serde_json fork with byte-identical output, for the whole dependency graph.
 serde_json = { git = "https://github.com/Remade-With-Rust/rusty_json_turbo", rev = "fedea2aa8025f4d7fd4eb02ea6041fbbee4d4d34" }
-hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545", version = "=0.7.2" }
-hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545", version = "=0.3.0" }
+hayro-syntax = { path = "../craft-libs-e11f9d9/vendor/hayro-syntax", version = "=0.7.2" }
+hayro-jbig2 = { path = "../craft-libs-e11f9d9/vendor/hayro-jbig2", version = "=0.3.0" }
 ecolor = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
 emath = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
 epaint = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
@@ -284,24 +284,41 @@ eframe = { git = "https://github.com/storytold/egui.git", rev = "6d518fc79968157
 # build, which uses vendored sources, fail (`cargo xtask lock-patches`).
 winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
 
-# Remade With Rust: FilmCraft's house branch (Remade-With-Rust/freehold-film, house/remade-with-rust),
+# Freehold: the tagged Freehold Film build (Remade-With-Rust/freehold-film, freehold-film-v0.20.1-3 = 25b7d850),
+# Film's house branch with its Freehold brand layer,
 # which brings its audio and picture swaps (symphonia out: rusty_mp3, rusty_flac, rusty_vorbis,
 # rusty_aac, rusty-opus, rff-format-ogg, filmcraft-picture). Its v0.20.1 contains the d5ead4ba pin
 # above. Every entry is used (see `cargo xtask lock-patches`).
 [patch."https://github.com/storytold/filmcraft"]
-filmcraft-codecs = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-media = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-frame = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-color = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-time = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-h264enc = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-prores = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-isobmff = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-matroska = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-mpegts = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-vp9 = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-hevc = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-av1 = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-interchange = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-project = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
-filmcraft-geom = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "19eb973e76eb6c8565816c480e9614ae184fd260" }
+filmcraft-codecs = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-media = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-frame = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-color = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-time = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-h264enc = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-prores = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-isobmff = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-matroska = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-mpegts = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-vp9 = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-hevc = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-av1 = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-interchange = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-project = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+filmcraft-geom = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "25b7d8500a0b94509accb0ba24e70544508c8562" }
+
+# Every craft-libs crate the desktop app and CLI link comes from a Freehold branch beside this
+# worktree: the revisions v0.24.1 pins (e11f9d9 for the UI, PDF and fonts crates, ca1b5e2 for the
+# project envelope, 6e03f65 for the updater, with the shared hand patch) and the one FilmCraft
+# v0.20.1 pins for craft-audio and craft-media (b72cb4d).
+[patch."https://github.com/storytold/craft-libs"]
+craft-ui = { path = "../craft-libs-e11f9d9/crates/ui" }
+craft-docpath = { path = "../craft-libs-e11f9d9/crates/docpath" }
+craft-pdf = { path = "../craft-libs-e11f9d9/crates/pdf" }
+craft-quit = { path = "../craft-libs-e11f9d9/crates/quit" }
+craft-i18n = { path = "../craft-libs-e11f9d9/crates/i18n" }
+craft-fonts-build = { path = "../craft-libs-e11f9d9/crates/fonts-build" }
+craft-ecproj-format = { path = "../craft-libs-ca1b5e2/crates/ecproj-format" }
+craft-update = { path = "../craft-libs-6e03f65/crates/update" }
+craft-audio = { path = "../craft-libs-b72cb4d/crates/audio" }
+craft-media = { path = "../craft-libs-b72cb4d/crates/media" }

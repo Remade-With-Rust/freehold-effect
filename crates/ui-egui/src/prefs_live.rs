@@ -69,7 +69,7 @@ pub fn dropped_files(app: &mut EffectcraftApp, ui: &egui::Ui, bounds: Rect) {
 
     let (proj, rest): (Vec<String>, Vec<String>) = paths.into_iter().partition(|p| {
         let l = p.to_ascii_lowercase();
-        l.ends_with(".ecproj") || l.ends_with(".ecprojx")
+        effectcraft_project::freehold::is_project_name(&l)
     });
 
     if proj.len() > 1 {

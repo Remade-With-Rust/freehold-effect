@@ -94,6 +94,8 @@ fn run(s: &mut Session, p: &Value) -> Result<Value> {
         })
         .collect();
     let dry_run = p.get("dryRun").and_then(Value::as_bool).unwrap_or(false);
+    // Freehold: what a person relinks goes into this PC's link cache (an agent's relink teaches it nothing)
+    let person = !crate::freehold_paths::agent_channel();
     let wait = p.get("wait").and_then(Value::as_bool).unwrap_or(false);
     s.spawn_task("relink", "Relinking missing footage", wait, move |ctl| {
         let index = files(&folder, ctl)?;
@@ -165,7 +167,10 @@ fn run(s: &mut Session, p: &Value) -> Result<Value> {
             }
             let matched = updates.len();
             if !dry_run && !updates.is_empty() {
-                for (_, _, new) in &updates {
+                for (id, _, new) in &updates {
+                    if person {
+                        crate::freehold_paths::remember_footage(s.path.as_deref(), *id, new);
+                    }
                     s.stored_paths.allow(new);
                 }
                 s.edit("Relink Missing Footage", None, |project, _| {

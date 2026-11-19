@@ -163,7 +163,7 @@ pub const MOBILE_SAM: ModelInfo = ModelInfo {
     licence: "Apache-2.0",
     licence_url: "https://github.com/ChaoningZhang/MobileSAM/blob/master/LICENSE",
     homepage: "https://github.com/ChaoningZhang/MobileSAM",
-    url: "https://raw.githubusercontent.com/ChaoningZhang/MobileSAM/master/weights/mobile_sam.pt",
+    url: "", // Freehold: no app download (FH-21); Install from File
     source: "https://raw.githubusercontent.com/ChaoningZhang/MobileSAM/master/weights/mobile_sam.pt",
     file_name: "mobile_sam.pt",
     size: 40_728_226,
@@ -249,7 +249,7 @@ pub const FACE_LANDMARKER: ModelInfo = ModelInfo {
     licence: "Apache-2.0",
     licence_url: "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf",
     homepage: "https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker",
-    url: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+    url: "", // Freehold: no app download (FH-21); Install from File
     source: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
     file_name: "face_landmarker.task",
     size: 3_758_596,
@@ -323,7 +323,7 @@ fn loader(id: &str) -> Option<Loader> {
 /// The notice kept next to installed weights: what they are, who made them, their licence.
 pub fn notice(m: &ModelInfo) -> String {
     format!(
-        "{}\n\nAuthors: {}\nLicence: {} (full text: https://spdx.org/licenses/{}.html; as stated by the authors: {})\nSource: {}\nSHA-256: {}\nProject: {}\n\nInstalled unmodified. EffectCraft runs it with its own implementation\nand is not affiliated with or endorsed by its authors.\n",
+        "{}\n\nAuthors: {}\nLicence: {} (full text: https://spdx.org/licenses/{}.html; as stated by the authors: {})\nSource: {}\nSHA-256: {}\nProject: {}\n\nInstalled unmodified. Freehold Effect runs it with its own implementation\nand is not affiliated with or endorsed by its authors.\n",
         m.name, m.authors, m.licence, m.licence, m.licence_url, m.source, m.sha256, m.homepage
     )
 }
@@ -436,7 +436,7 @@ mod tests {
             ["mobilesam", "sam2.1-hiera-tiny", "sam2.1-hiera-small", "sam2.1-hiera-base-plus", "sam2.1-hiera-large"]
         );
         for model in [SAM2_TINY, SAM2_SMALL, SAM2_BASE_PLUS, SAM2_LARGE] {
-            assert!(model.url.is_empty(), "SAM 2 has no app download until a storytold mirror is available");
+            assert!(model.url.is_empty(), "SAM 2 has no app download: models come from Install from File");
             assert!(model.file_name.ends_with(".safetensors"));
             assert!(model.source.contains("/blob/") && model.source.ends_with("/model.safetensors"));
             assert!(notice(&model).contains(&format!("Source: {}", model.source)));
