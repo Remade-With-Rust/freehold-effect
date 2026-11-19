@@ -291,8 +291,74 @@ fn rgba_to_yuv_10(rgba: &[u8], w: usize, h: usize, full_chroma: bool, y: &mut [u
 // ---------------------------------------------------------------- audio
 
 enum Audio {
-    Aac(Box<craft_audio::aac::Encoder>),
+    Aac(Box<AacEncoder>),
     Pcm,
+}
+
+/// AAC-LC mono and stereo (rusty_aac 2.1, Remade With Rust), in place of craft-audio's encoder
+/// (as Freehold Film -3). Streaming: each push encodes the frames whose window decisions are final
+/// (two frames behind the input), so access units come out as the export goes and memory stays at a
+/// few frames however long the range is. Effect's movies carry mono or stereo only.
+pub(crate) struct AacEncoder {
+    enc: rusty_aac::AacEncoder,
+    asc: Vec<u8>,
+    rate: u32,
+    channels: u32,
+}
+
+impl AacEncoder {
+    /// `channels` (1 or 2) at `rate`, `bitrate` bits per second. The rate and channel count are
+    /// checked here (rusty_aac learns them from the first push), so a bad setting fails before a file
+    /// is made.
+    pub(crate) fn new(rate: u32, channels: u32, bitrate: u32) -> Result<Self> {
+        if rusty_aac::sf_index_for_rate(rate).is_none() {
+            return Err(enc(format!("AAC: unsupported sample rate {rate} Hz")));
+        }
+        if !matches!(channels, 1 | 2) {
+            return Err(enc(format!("AAC: {channels} channels are not supported (mono or stereo)")));
+        }
+        let mut e = rusty_aac::AacEncoder::new(rusty_aac::AacEncoderConfig { bitrate_bps: bitrate, ..Default::default() });
+        e.set_streaming(true);
+        Ok(AacEncoder { enc: e, asc: rusty_aac::audio_specific_config_bytes(rate, channels as u16), rate, channels })
+    }
+    pub(crate) fn sample_entry(&self) -> SampleEntry {
+        SampleEntry::aac(self.asc.clone(), self.channels, self.rate)
+    }
+    pub(crate) fn priming(&self) -> u32 {
+        self.enc.priming_samples()
+    }
+    /// Every access unit encoded so far.
+    fn drain(&mut self) -> Result<Vec<Vec<u8>>> {
+        let mut out = Vec::new();
+        loop {
+            match self.enc.next_packet() {
+                Ok(p) => out.push(p.data),
+                Err(rusty_aac::Error::Again | rusty_aac::Error::Eof) => return Ok(out),
+                Err(e) => return Err(enc(format!("AAC: {e}"))),
+            }
+        }
+    }
+    /// Encodes `planar` (one slice per channel) and returns the access units now complete.
+    pub(crate) fn encode(&mut self, planar: &[&[f32]]) -> Result<Vec<Vec<u8>>> {
+        if planar.first().is_none_or(|c| c.is_empty()) {
+            return Ok(Vec::new());
+        }
+        self.enc.push_pcm_planar(planar, self.rate).map_err(|e| enc(format!("AAC: {e}")))?;
+        self.drain()
+    }
+    /// The last access units, the encoder's padding included.
+    pub(crate) fn flush(&mut self) -> Result<Vec<Vec<u8>>> {
+        self.enc.finish();
+        self.drain()
+    }
+}
+
+/// The edit list of an AAC track: the presentation starts after the encoder's priming and lasts
+/// exactly the range's `samples`, so the padding after the last sample is trimmed too. Durations are
+/// in the movie timescale, which the caller sets to the sample rate, so both ends are exact to the
+/// sample. `None` for an empty range (the plain edit from `media_start` stays).
+pub(crate) fn primed_edits(priming: u32, samples: u64) -> Option<Vec<filmcraft_isobmff::Edit>> {
+    (priming > 0 && samples > 0).then(|| vec![filmcraft_isobmff::Edit { segment_duration: samples, media_time: i64::from(priming), media_rate: 0x1_0000 }])
 }
 
 fn deinterleave(buf: &[f32], channels: usize) -> Vec<Vec<f32>> {
@@ -351,6 +417,18 @@ pub(crate) async fn movie(job: &Cx<'_>, comp: &Comp, w: u32, h: u32, st: &mut St
         _ => Box::new(ProRes::new(w, h, job.output.prores_profile, if channels == Channels::Alpha { Channels::Rgb } else { channels }, prores_colr(codes))),
     };
     let brand = if matches!(fmt, OutputFormat::ProRes | OutputFormat::Uncompressed) { Brand::Mov } else { Brand::Mp4 };
+    let sr = job.output.audio_sample_rate.clamp(8_000, 192_000);
+    let with_audio = wants_audio(job);
+    let chans = if job.output.audio_channels == 1 { 1u32 } else { 2 };
+    let (span_start, span_end) = job.settings.span(comp);
+    // The AAC encoder, made before anything renders, so a rate AAC can't carry fails before a file is
+    // made. 160 kbps per channel, capped at what an AAC frame holds (6 bits per sample and channel:
+    // 132 kbps per channel at 22.05 kHz, where craft-audio's encoder refused the export). Its edit
+    // list trims the priming and the padding to the sample, in the movie timescale, so a movie with an
+    // AAC track counts in samples.
+    let aac = if with_audio && brand == Brand::Mp4 { Some(AacEncoder::new(sr, chans, (160_000 * chans).min(6 * sr * chans))?) } else { None };
+    let samples = u64::try_from(span_end.to_units_floor(i64::from(sr)) - span_start.to_units_floor(i64::from(sr))).unwrap_or(0);
+    let aac_edits = aac.as_ref().and_then(|e| primed_edits(e.priming(), samples));
     let batch = batch_size();
     let yuv = venc.takes_yuv420();
     let render = |_: u64, img: effectcraft_raster::Image| -> Pixels {
@@ -392,7 +470,10 @@ pub(crate) async fn movie(job: &Cx<'_>, comp: &Comp, w: u32, h: u32, st: &mut St
 
     let path = job.place(job.path, 1);
     let mut file = job.create(&path)?;
-    let opts = WriterOptions::new(brand);
+    let mut opts = WriterOptions::new(brand);
+    if aac_edits.is_some() {
+        opts.movie_timescale = sr;
+    }
     let movie_ts = opts.movie_timescale.max(1) as i128;
     let mut mux: Writer = Mp4Writer::new(&mut file, opts).map_err(mux_err)?;
     let mut vcfg = TrackConfig::new(venc.sample_entry(), rate.num as u32);
@@ -404,16 +485,12 @@ pub(crate) async fn movie(job: &Cx<'_>, comp: &Comp, w: u32, h: u32, st: &mut St
         vcfg.edits = vec![filmcraft_isobmff::Edit { segment_duration: seg as u64, media_time: start, media_rate: 0x10000 }];
     }
     let vt = mux.add_track(vcfg).map_err(mux_err)?;
-    let sr = job.output.audio_sample_rate.clamp(8_000, 192_000);
-    let with_audio = wants_audio(job);
-    let chans = if job.output.audio_channels == 1 { 1u32 } else { 2 };
     let afmt = job.output.audio_format;
     let mut audio = None;
     if with_audio {
-        let (a, entry, start) = if brand == Brand::Mp4 {
-            let e = craft_audio::aac::Encoder::new(craft_audio::aac::EncoderConfig::cbr(sr, chans as usize, 160_000 * chans)).map_err(enc)?;
-            let entry = SampleEntry::aac(e.audio_specific_config(), chans, sr);
-            let priming = e.priming_samples() as i64;
+        let (a, entry, start) = if let Some(e) = aac {
+            let entry = e.sample_entry();
+            let priming = i64::from(e.priming());
             (Audio::Aac(Box::new(e)), entry, Some(priming))
         } else {
             let (bits, float) = match afmt {
@@ -426,10 +503,12 @@ pub(crate) async fn movie(job: &Cx<'_>, comp: &Comp, w: u32, h: u32, st: &mut St
         };
         let mut c = TrackConfig::new(entry, sr);
         c.media_start = start;
+        if let Some(edits) = aac_edits {
+            c.edits = edits;
+        }
         let at = mux.add_track(c).map_err(mux_err)?;
         audio = Some((a, at));
     }
-    let (span_start, span_end) = job.settings.span(comp);
     let mut cursor = span_start.to_units_floor(sr as i64);
 
     let write_video = |mux: &mut Writer, ps: Vec<Packet>| -> Result<()> {
@@ -453,7 +532,7 @@ pub(crate) async fn movie(job: &Cx<'_>, comp: &Comp, w: u32, h: u32, st: &mut St
             Audio::Aac(e) => {
                 let planar = deinterleave(&buf, chans as usize);
                 let refs: Vec<&[f32]> = planar.iter().map(Vec::as_slice).collect();
-                for au in e.encode(&refs) {
+                for au in e.encode(&refs)? {
                     mux.write_sample(*at, WriteSample { data: &au, duration: 1024, composition_offset: 0, is_sync: true }).map_err(mux_err)?;
                 }
             }
@@ -489,7 +568,7 @@ pub(crate) async fn movie(job: &Cx<'_>, comp: &Comp, w: u32, h: u32, st: &mut St
     write_video(&mut mux, venc.flush()?)?;
     write_audio_until(&mut mux, span_end, &mut cursor)?;
     if let Some((Audio::Aac(e), at)) = audio.as_mut() {
-        for au in e.flush() {
+        for au in e.flush()? {
             mux.write_sample(*at, WriteSample { data: &au, duration: 1024, composition_offset: 0, is_sync: true }).map_err(mux_err)?;
         }
     }

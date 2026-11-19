@@ -16,7 +16,9 @@ effectcraft-raster = { workspace = true }
 effectcraft-render = { workspace = true }
 filmcraft-h264enc = { workspace = true }
 filmcraft-prores = { workspace = true }
-craft-audio = { workspace = true }
+# Mono and stereo AAC-LC in the MPEG-4 movies: rusty_aac 2.1's streaming encoder (Remade With Rust),
+# in place of craft-audio's.
+rusty_aac = { workspace = true }
 filmcraft-isobmff = { workspace = true }
 effectcraft-opusenc = { workspace = true }
 effectcraft-vp9enc = { workspace = true }
@@ -38,6 +40,8 @@ log = { workspace = true }
 image = { workspace = true, features = ["png", "jpeg"] }
 tempfile = { workspace = true }
 effectcraft-media = { workspace = true }
+# craft-audio's AAC decoder: an independent decoder of the AAC the export writes (aac_tests).
+craft-audio = { workspace = true, features = ["aac-decode"] }
 effectcraft-effects = { workspace = true }
 effectcraft-color = { workspace = true }
 rusty-opus = { workspace = true }
