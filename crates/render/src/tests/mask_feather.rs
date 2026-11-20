@@ -176,7 +176,7 @@ fn case_398_a_feathered_mask_below_an_adjustment_layer_reaches_into_it() {
         }
         // 2. After Effects: within 2 levels per channel.
         for k in 0..3 {
-            assert!((got[k] - want_ae[k]).abs() <= 2, "({x}, {y}): EffectCraft {got:?}, After Effects {want_ae:?}");
+            assert!((got[k] - want_ae[k]).abs() <= 2, "({x}, {y}): Freehold Effect {got:?}, After Effects {want_ae:?}");
         }
         report.push(format!("({x},{y}) ec {got:?} ae {want_ae:?}"));
     }

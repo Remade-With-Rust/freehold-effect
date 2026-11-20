@@ -63,7 +63,7 @@ pub fn repaint() {
 
 /// Open a project or import media from table paths (picked or dropped files).
 pub(crate) fn open_or_import(app: &mut EffectcraftApp, paths: Vec<String>) {
-    let (projects, media): (Vec<String>, Vec<String>) = paths.into_iter().partition(|p| p.to_ascii_lowercase().ends_with(".ecproj"));
+    let (projects, media): (Vec<String>, Vec<String>) = paths.into_iter().partition(|p| p.to_ascii_lowercase().ends_with(".free-effect"));
     if let Some(p) = projects.last()
         && let Err(e) = app.session.execute("file.open", json!({"path": p}))
     {
@@ -208,7 +208,7 @@ fn install_hooks(app: &mut EffectcraftApp) {
         Vec::new()
     }));
     app.hooks.pick_open_project = Some(Box::new(|| {
-        if let Err(e) = files::pick(".ecproj", false, |paths| post(move |app| open_or_import(app, paths))) {
+        if let Err(e) = files::pick(".free-effect", false, |paths| post(move |app| open_or_import(app, paths))) {
             log::warn!("file picker: {e:?}");
         }
         None
@@ -218,8 +218,8 @@ fn install_hooks(app: &mut EffectcraftApp) {
     // Save As would replace the open project's file; Cancel cancels. A name that is already in
     // browser storage asks before replacing it, as the desktop's save dialogs do.
     app.hooks.pick_save = Some(Box::new(|name: &str| {
-        let name = if name.is_empty() { "Untitled Project.ecproj" } else { name };
-        if !std::path::Path::new(name).extension().is_some_and(|e| e.eq_ignore_ascii_case("ecproj") || e.eq_ignore_ascii_case("ecprojx")) {
+        let name = if name.is_empty() { "Untitled Project.free-effect" } else { name };
+        if !std::path::Path::new(name).extension().is_some_and(|e| e.eq_ignore_ascii_case("free-effect") || e.eq_ignore_ascii_case("free-effect-xml")) {
             return Some(files::path_for(name));
         }
         let window = web_sys::window()?;

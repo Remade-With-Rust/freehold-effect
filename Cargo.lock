@@ -277,9 +277,9 @@ dependencies = [
 
 [[package]]
 name = "async-executor"
-version = "1.14.0"
+version = "1.14.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c96bf972d85afc50bf5ab8fe2d54d1586b4e0b46c97c50a0c9e71e2f7bcd812a"
+checksum = "f426a31126c735126297bc5ea7a521263c9faff4f63ca415267ee625651c4f37"
 dependencies = [
  "async-task",
  "concurrent-queue",
@@ -302,7 +302,7 @@ dependencies = [
  "futures-lite",
  "parking",
  "polling",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "slab",
  "windows-sys 0.61.2",
 ]
@@ -333,7 +333,7 @@ dependencies = [
  "cfg-if",
  "event-listener",
  "futures-lite",
- "rustix 1.1.5",
+ "rustix 1.1.6",
 ]
 
 [[package]]
@@ -359,7 +359,7 @@ dependencies = [
  "cfg-if",
  "futures-core",
  "futures-io",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "signal-hook-registry",
  "slab",
  "windows-sys 0.61.2",
@@ -763,7 +763,7 @@ checksum = "4dbf9978365bac10f54d1d4b04f7ce4427e51f71d61f2fe15e3fed5166474df7"
 dependencies = [
  "bitflags 2.13.2",
  "polling",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "slab",
  "tracing",
 ]
@@ -787,7 +787,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "138efcf0940a02ebf0cc8d1eff41a1682a46b431630f4c52450d6265876021fa"
 dependencies = [
  "calloop 0.14.4",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "wayland-backend",
  "wayland-client",
 ]
@@ -898,9 +898,9 @@ dependencies = [
 
 [[package]]
 name = "clipboard-win"
-version = "5.4.1"
+version = "5.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bde03770d3df201d4fb868f2c9c59e66a3e4e2bd06692a0fe701e7103c7e84d4"
+checksum = "052af7878466feccda12ba7a6a67d019d712f296809559b47c12c8cc196d3a9a"
 dependencies = [
  "error-code",
 ]
@@ -1092,7 +1092,6 @@ dependencies = [
 [[package]]
 name = "craft-audio"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=b72cb4d68ca09cf067f144afc1f13abe1e82e1ed#b72cb4d68ca09cf067f144afc1f13abe1e82e1ed"
 dependencies = [
  "craft-media",
  "rayon",
@@ -1102,12 +1101,10 @@ dependencies = [
 [[package]]
 name = "craft-docpath"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545#e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545"
 
 [[package]]
 name = "craft-ecproj-format"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=ca1b5e2edb8568335c6c14f390307bd5beae8238#ca1b5e2edb8568335c6c14f390307bd5beae8238"
 dependencies = [
  "serde",
  "serde_json",
@@ -1117,12 +1114,10 @@ dependencies = [
 [[package]]
 name = "craft-fonts-build"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545#e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545"
 
 [[package]]
 name = "craft-i18n"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545#e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545"
 dependencies = [
  "fixed_decimal",
  "icu_decimal",
@@ -1145,7 +1140,6 @@ dependencies = [
 [[package]]
 name = "craft-media"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=b72cb4d68ca09cf067f144afc1f13abe1e82e1ed#b72cb4d68ca09cf067f144afc1f13abe1e82e1ed"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -1153,7 +1147,6 @@ dependencies = [
 [[package]]
 name = "craft-pdf"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545#e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545"
 dependencies = [
  "hayro-syntax",
  "thiserror 2.0.21",
@@ -1162,7 +1155,6 @@ dependencies = [
 [[package]]
 name = "craft-quit"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545#e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545"
 dependencies = [
  "dispatch2",
  "egui",
@@ -1173,7 +1165,6 @@ dependencies = [
 [[package]]
 name = "craft-ui"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545#e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545"
 dependencies = [
  "craft-fonts-build",
  "craft-i18n",
@@ -1194,7 +1185,6 @@ dependencies = [
 [[package]]
 name = "craft-update"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=6e03f65bf45181db77ba6229716e6624db9eb25b#6e03f65bf45181db77ba6229716e6624db9eb25b"
 dependencies = [
  "chrono",
  "dunce",
@@ -1204,7 +1194,7 @@ dependencies = [
  "image",
  "log",
  "plist",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "semver",
  "serde",
  "serde_json",
@@ -1442,6 +1432,7 @@ dependencies = [
  "eframe",
  "egui",
  "fmv-macos-events",
+ "getrandom 0.3.4",
  "log",
  "muda",
  "objc2 0.6.5",
@@ -1529,6 +1520,7 @@ name = "effectcraft-effects"
 version = "0.24.1"
 dependencies = [
  "chrono",
+ "craft-docpath",
  "effectcraft-color",
  "effectcraft-geom",
  "effectcraft-keyframe",
@@ -1670,6 +1662,7 @@ version = "0.24.1"
 dependencies = [
  "bytemuck",
  "effectcraft-effects",
+ "effectcraft-project",
  "log",
  "serde",
  "serde_json",
@@ -2357,7 +2350,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2458,7 +2451,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-apv"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2468,7 +2461,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-av1"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "rayon",
  "thiserror 2.0.21",
@@ -2477,12 +2470,12 @@ dependencies = [
 [[package]]
 name = "filmcraft-avi"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 
 [[package]]
 name = "filmcraft-bitstream"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "craft-media",
 ]
@@ -2490,12 +2483,12 @@ dependencies = [
 [[package]]
 name = "filmcraft-cfb"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 
 [[package]]
 name = "filmcraft-codecs"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "craft-audio",
  "craft-media",
@@ -2537,7 +2530,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-color"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "serde",
 ]
@@ -2545,7 +2538,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-dng"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-picture",
  "image",
@@ -2556,7 +2549,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-dnx"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2566,7 +2559,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-frame"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-color",
  "filmcraft-time",
@@ -2577,7 +2570,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-geom"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "serde",
 ]
@@ -2585,7 +2578,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-h264"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2595,7 +2588,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-h264enc"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2605,7 +2598,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-hevc"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2615,7 +2608,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-interchange"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-cfb",
  "filmcraft-color",
@@ -2632,7 +2625,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-isobmff"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "craft-media",
 ]
@@ -2640,7 +2633,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-matroska"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "craft-media",
 ]
@@ -2648,7 +2641,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-media"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-color",
  "filmcraft-dng",
@@ -2664,7 +2657,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-mpeg2v"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "rayon",
  "thiserror 2.0.21",
@@ -2673,7 +2666,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-mpegts"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2681,7 +2674,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-mxf"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "chrono",
 ]
@@ -2689,7 +2682,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-picture"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "image",
  "rusty_gif",
@@ -2701,7 +2694,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-project"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-color",
  "filmcraft-geom",
@@ -2716,7 +2709,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-prores"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2726,7 +2719,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-time"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "serde",
 ]
@@ -2734,7 +2727,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-vp8"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2742,7 +2735,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-vp9"
 version = "0.20.1"
-source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=c116970999fddc16d8ff7e5704bf35dc5266a5a2#c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+source = "git+https://github.com/Remade-With-Rust/freehold-film?rev=68835f1b74de7aba1cfda6b253537ef5e2140283#68835f1b74de7aba1cfda6b253537ef5e2140283"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -3072,7 +3065,7 @@ version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1bd49230192a3797a9a4d6abe9b3eed6f7fa4c8a8a4947977c6f80025f92cbd8"
 dependencies = [
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "windows-link 0.2.1",
 ]
 
@@ -3326,7 +3319,6 @@ checksum = "9f4d0e94ddd48749f06bbe4e5389fb9799a0c45bcaf00495042076ef05e3241a"
 [[package]]
 name = "hayro-jbig2"
 version = "0.3.0"
-source = "git+https://github.com/storytold/craft-libs?rev=e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545#e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545"
 dependencies = [
  "hayro-ccitt",
 ]
@@ -3340,7 +3332,6 @@ checksum = "c75ab947623ef4ccaa7acf0579edf7cbb5a73838e3839a7be73335e522f433a1"
 [[package]]
 name = "hayro-syntax"
 version = "0.7.2"
-source = "git+https://github.com/storytold/craft-libs?rev=e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545#e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545"
 dependencies = [
  "hayro-jbig2",
  "hayro-jpeg2000",
@@ -4000,7 +3991,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "png",
  "thiserror 2.0.21",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -4128,7 +4119,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -4647,7 +4638,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.45.0",
 ]
 
 [[package]]
@@ -4849,7 +4840,7 @@ dependencies = [
  "concurrent-queue",
  "hermit-abi",
  "pin-project-lite",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "windows-sys 0.61.2",
 ]
 
@@ -5358,15 +5349,15 @@ dependencies = [
 
 [[package]]
 name = "rustix"
-version = "1.1.5"
+version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "891efababe418670775f199f0d233d84843c227a0949a883ce15b37c78d6629d"
+checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
 dependencies = [
  "bitflags 2.13.2",
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5423,7 +5414,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5871,7 +5862,7 @@ dependencies = [
  "libc",
  "log",
  "memmap2",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "thiserror 2.0.21",
  "wayland-backend",
  "wayland-client",
@@ -5912,7 +5903,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -6100,8 +6091,8 @@ dependencies = [
  "fastrand",
  "getrandom 0.4.3",
  "once_cell",
- "rustix 1.1.5",
- "windows-sys 0.61.2",
+ "rustix 1.1.6",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -6411,7 +6402,7 @@ checksum = "f2f6fb2847f6742cd76af783a2a2c49e9375d0a111c7bef6f71cd9e738c72d6e"
 dependencies = [
  "memoffset",
  "tempfile",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -6731,9 +6722,9 @@ dependencies = [
 
 [[package]]
 name = "wasmi"
-version = "2.0.0"
+version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "78693fcdd618e0fc34af59c6b8efa9ac5d58c68df940beff4bedddb6acfe7c27"
+checksum = "8762bb61dfbcfdbe0ab1a783a73d26d5149809cf7d882c9c9b76b7c0fb9417de"
 dependencies = [
  "spin",
  "wasmi_collections",
@@ -6745,27 +6736,27 @@ dependencies = [
 
 [[package]]
 name = "wasmi_collections"
-version = "2.0.0"
+version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a8be2aa467cf2d29e96ff759472c36eeb44a3c81c67fc9cb76c9a24c519c557"
+checksum = "e7e053dad75ea3b41b5a6973af3e923bd7c608e9d3b7415a7cf0018c280c16b3"
 dependencies = [
  "string-interner",
 ]
 
 [[package]]
 name = "wasmi_core"
-version = "2.0.0"
+version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69372d5fda3ea3d1e0aa6603c7888110e0187e88ea17cd8fc2e2df0a0e1f37fa"
+checksum = "1709ad297d9dc05a4b109148e1c0908691b1553b1473f6b08f4f5b969c3c81fe"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "wasmi_ir"
-version = "2.0.0"
+version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f17b774caa13c618c7244f1ee51fe23c5e7b8538a471fa46d9949779758aed6"
+checksum = "746ed3ae294cf571d06020c9b8f4a3cb2be1ef228f8556279cc354cf6cf01df4"
 dependencies = [
  "wasmi_core",
 ]
@@ -6820,7 +6811,7 @@ checksum = "38a91b4eaddff87b1cd1074985e3713da4af2c49742d1b356b2c01670a67a078"
 dependencies = [
  "cc",
  "downcast-rs",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "scoped-tls",
  "smallvec",
  "wayland-sys",
@@ -6833,7 +6824,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3c36a0f861ad76d0901f2800b46321410d9f73f2ea88aac0650d86c32688073"
 dependencies = [
  "bitflags 2.13.2",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "wayland-backend",
  "wayland-scanner",
 ]
@@ -6855,7 +6846,7 @@ version = "0.31.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4a52d18780be9b1314328a3de5f930b73d2200112e3849ca6cb11822793fb34d"
 dependencies = [
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "wayland-client",
  "xcursor",
 ]
@@ -7203,7 +7194,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -7783,7 +7774,7 @@ dependencies = [
  "libc",
  "log",
  "os_pipe",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "thiserror 2.0.21",
  "tree_magic_mini",
  "wayland-backend",
@@ -7829,7 +7820,7 @@ dependencies = [
  "libc",
  "libloading",
  "once_cell",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "x11rb-protocol",
 ]
 
@@ -7926,7 +7917,7 @@ dependencies = [
  "hex",
  "libc",
  "ordered-stream",
- "rustix 1.1.5",
+ "rustix 1.1.6",
  "serde",
  "serde_repr",
  "tracing",

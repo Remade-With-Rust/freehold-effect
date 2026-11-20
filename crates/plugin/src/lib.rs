@@ -45,9 +45,14 @@ pub fn wasm_available() -> bool {
 /// Load and register a WebAssembly plug-in (`bytes` = a `.wasm` binary or `.wat` text;
 /// `source` = where it came from, for listings). Returns the registered effect.
 pub fn load_wasm(bytes: &[u8], source: &str) -> Result<&'static EffectSpec, String> {
+    // Freehold: no plug-in loads while plug-ins are off (FH-21).
+    if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Plugins) {
+        return Err(effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Plugins));
+    }
     #[cfg(feature = "wasm")]
     {
         let p = wasm::WasmPlugin::new(bytes, source)?;
+        effectcraft_project::freehold::run::note_ran(effectcraft_project::freehold::run::Switch::Plugins);
         register_plugin(std::sync::Arc::new(p))
     }
     #[cfg(not(feature = "wasm"))]
@@ -75,6 +80,9 @@ pub fn loader(bytes: &[u8], source: &str) -> Result<serde_json::Value, String> {
 /// parameters, `pixels` (premultiplied RGBA, `width × height`) at each of `times` (seconds).
 /// Returns the manifest as JSON and one frame per time.
 pub fn preview(bytes: &[u8], width: u32, height: u32, pixels: &[[f32; 4]], times: &[f64]) -> Result<(serde_json::Value, Vec<Vec<[f32; 4]>>), String> {
+    if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Plugins) {
+        return Err(effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Plugins));
+    }
     #[cfg(feature = "wasm")]
     {
         use effectcraft_effects::plugin::{EffectPlugin, PluginFrame, PluginParamKind, PluginParams};

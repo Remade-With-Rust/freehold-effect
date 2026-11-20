@@ -14,9 +14,9 @@
 //!   kept as `catalog.json` there, so the list works offline.
 //! * Effects can't be unregistered: removing or updating a package that is loaded takes effect
 //!   at the next start, and the list says so (`restartNeeded`).
-//! * Downloads use the system's `curl`, as trained models do ([`crate::models`]), so no
-//!   networking code is linked into EffectCraft. Only `https://` URLs on GitHub's hosts are
-//!   fetched, and a download whose redirects end anywhere else is refused; a local catalog (`file://`, for plug-in authors testing their entry) may also name
+//! * Freehold downloads nothing (FH-21): the library reads a local catalog file and the local
+//!   files it names. (Upstream fetched `https://` URLs on GitHub's hosts with the system curl;
+//!   that path is never reached here.) A local catalog (`file://`, for plug-in authors testing their entry) may name
 //!   local files.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,7 +31,7 @@ use crate::commands::{CommandSpec, always, b_p, bad, str_p};
 use crate::{PluginLoader, PluginPreviewer, Result, Session, cmd, query};
 
 /// The community catalog.
-pub const CATALOG_URL: &str = "https://raw.githubusercontent.com/storytold/effectcraft-plugins/main/index.json";
+pub const CATALOG_URL: &str = ""; // Freehold: no community catalog (FH-21); a local catalog file only
 /// The catalog format this build reads.
 pub const CATALOG_SCHEMA: u32 = 1;
 /// Hosts plug-ins and catalogs may be downloaded from (release assets redirect to the last two).
@@ -263,7 +263,7 @@ pub fn parse_catalog(bytes: &[u8]) -> std::result::Result<(Catalog, Vec<String>)
     }
     let raw: Catalog = serde_json::from_slice(bytes).map_err(|e| format!("the catalog isn't valid: {e}"))?;
     if raw.schema != CATALOG_SCHEMA {
-        return Err(format!("the catalog uses format {} and this EffectCraft reads format {CATALOG_SCHEMA}: update EffectCraft", raw.schema));
+        return Err(format!("the catalog uses format {} and this Freehold Effect reads format {CATALOG_SCHEMA}: update Freehold Effect", raw.schema));
     }
     let mut warnings = vec![];
     let mut seen = BTreeSet::new();
@@ -316,6 +316,10 @@ pub fn latest_compatible(p: &Package) -> Option<&Release> {
     })
 }
 
+#[cfg(test)]
+#[path = "freehold_library_tests.rs"]
+mod freehold_library_tests;
+
 // ---------------------------------------------------------------- fetching
 
 /// Where a URL may be read from.
@@ -345,12 +349,17 @@ fn file_url_path(url: &str) -> Option<PathBuf> {
             out.push(c);
         }
     }
-    String::from_utf8(out).ok().map(PathBuf::from)
+    // Freehold: never a file on another computer or a device (`file:////host/share`, verbatim UNC, NT paths)
+    String::from_utf8(out).ok().filter(|p| !crate::effects::freehold_files::remote(p)).map(PathBuf::from).filter(|p| crate::effects::freehold_files::local(p))
 }
 
 /// Check `url` against the rules: `https://` on GitHub's hosts; `file://` when the catalog
 /// (`catalog`, or `url` itself when it is the catalog) is local.
 fn source(url: &str, catalog: Option<&str>) -> std::result::Result<Source, String> {
+    // Freehold downloads nothing (FH-21): a local catalog (file://) and the files it names only.
+    if !url.starts_with("file://") {
+        return Err(format!("`{url}`: Freehold Effect downloads nothing; give a local catalog file (file://)"));
+    }
     if let Some(rest) = url.strip_prefix("https://") {
         let host = rest.split(['/', '?', '#']).next().unwrap_or_default().to_ascii_lowercase();
         if host.contains('@') || host.contains(':') || !HOSTS.contains(&host.as_str()) {
@@ -369,11 +378,11 @@ fn source(url: &str, catalog: Option<&str>) -> std::result::Result<Source, Strin
 fn fetch(src: &Source, max: u64, tmp_dir: &Path) -> std::result::Result<Vec<u8>, String> {
     match src {
         Source::File(p) => {
-            let len = std::fs::metadata(p).map_err(|e| format!("cannot read {}: {e}", p.display()))?.len();
+            let len = crate::effects::freehold_files::metadata(p).map_err(|e| format!("cannot read {}: {e}", p.display()))?.len();
             if len > max {
                 return Err(format!("{} is larger than {} MB", p.display(), max >> 20));
             }
-            std::fs::read(p).map_err(|e| format!("cannot read {}: {e}", p.display()))
+            crate::effects::freehold_files::read(p).map_err(|e| format!("cannot read {}: {e}", p.display()))
         }
         Source::Https(url) => {
             std::fs::create_dir_all(tmp_dir).map_err(|e| format!("cannot create {}: {e}", tmp_dir.display()))?;
@@ -382,7 +391,7 @@ fn fetch(src: &Source, max: u64, tmp_dir: &Path) -> std::result::Result<Vec<u8>,
             let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             let tmp = tmp_dir.join(format!(".download-{}-{n}.part", std::process::id()));
             // `-q` first: no ~/.curlrc; `--globoff`: `[]` and `{}` in a URL are literal.
-            let out = std::process::Command::new("curl")
+            let out = std::process::Command::new(crate::freehold_run::NO_DOWNLOADER)
                 .args([
                     "-q",
                     "--globoff",
@@ -554,7 +563,7 @@ fn install_job(
         }
     });
     Ok(if restart {
-        format!("{} {} installed: restart EffectCraft to use it", pkg.name, rel.version)
+        format!("{} {} installed: restart Freehold Effect to use it", pkg.name, rel.version)
     } else {
         format!("{} {} installed", pkg.name, rel.version)
     })
@@ -641,6 +650,9 @@ fn refresh(s: &mut Session, p: &Value) -> Result<Value> {
     desktop_only(c)?;
     idle(s, c)?;
     let url = str_p(p, "catalog").unwrap_or(CATALOG_URL).to_string();
+    if url.is_empty() {
+        return Err(bad(c, "Freehold Effect has no community catalog: give a local catalog file (`catalog`: file://…)"));
+    }
     let src = source(&url, None).map_err(|e| bad(c, e))?;
     let dir = s.library_dir().ok_or_else(|| bad(c, "no settings folder for the Plug-in Library"))?;
     let wait = b_p(p, "wait").unwrap_or(false);
@@ -783,14 +795,14 @@ fn pick(s: &Session, c: &str, p: &Value) -> Result<(String, Package, Release)> {
     let rel = match str_p(p, "version") {
         Some(v) => pkg.versions.iter().find(|r| r.version == v).cloned().ok_or_else(|| bad(c, format!("{} has no version {v}", pkg.name)))?,
         None => {
-            latest_compatible(&pkg).cloned().ok_or_else(|| bad(c, format!("{} has no release for this EffectCraft (plug-in API or app version)", pkg.name)))?
+            latest_compatible(&pkg).cloned().ok_or_else(|| bad(c, format!("{} has no release for this Freehold Effect (plug-in API or app version)", pkg.name)))?
         }
     };
     if !runs_here(&rel) {
         return Err(bad(
             c,
             format!(
-                "{} {} needs WebAssembly ABI {} and EffectCraft {} or later; this is EffectCraft {} with WebAssembly ABI {} to {}",
+                "{} {} needs WebAssembly ABI {} and Freehold Effect {} or later; this is Freehold Effect {} with WebAssembly ABI {} to {}",
                 pkg.name,
                 rel.version,
                 rel.api,
@@ -979,7 +991,7 @@ fn uninstall(s: &mut Session, p: &Value) -> Result<Value> {
             st.restart.insert(id.to_string());
         }
     });
-    s.toast(if restart { format!("Removed {id}: its effects stay until you restart EffectCraft") } else { format!("Removed {id}") });
+    s.toast(if restart { format!("Removed {id}: its effects stay until you restart Freehold Effect") } else { format!("Removed {id}") });
     Ok(json!({"removed": true, "restartNeeded": restart}))
 }
 
@@ -1155,15 +1167,16 @@ mod tests {
         assert_eq!(c.packages[0].versions.len(), 1);
         assert_eq!(c.packages[0].versions[0].sha256, good, "checksums are kept in lower case");
         assert_eq!(warnings.len(), 5, "{warnings:?}");
-        assert!(parse_catalog(br#"{"schema": 2, "packages": []}"#).unwrap_err().contains("update EffectCraft"));
+        assert!(parse_catalog(br#"{"schema": 2, "packages": []}"#).unwrap_err().contains("update Freehold Effect"));
         assert!(parse_catalog(b"not json").is_err());
         assert!(parse_catalog(&vec![b' '; (MAX_CATALOG + 1) as usize]).unwrap_err().contains("larger"));
     }
 
     #[test]
     fn only_github_https_and_local_catalog_files_are_fetched() {
-        assert!(matches!(source("https://github.com/a/b/releases/download/v1/x.wasm", Some(CATALOG_URL)), Ok(Source::Https(_))));
-        assert!(matches!(source("https://GitHub.com/a", Some(CATALOG_URL)), Ok(Source::Https(_))));
+        // Freehold: nothing is downloaded, from GitHub either (FH-21).
+        assert!(source("https://github.com/a/b/releases/download/v1/x.wasm", Some(CATALOG_URL)).is_err());
+        assert!(source("https://GitHub.com/a", Some(CATALOG_URL)).is_err());
         for no in [
             "http://github.com/a",
             "https://example.com/x.wasm",

@@ -54,7 +54,7 @@ fn key_kind(conv: StyleConv) -> Option<Kind> {
 fn import_param(spec: &StyleParam, full: &str, node: Option<PropNode<'_, '_>>, prop: &mut EcProp, tm: &TimeMap, what: &str, col: &mut Collector) {
     if spec.conv == StyleConv::Gradient {
         if node.is_some() {
-            col.lose(LossCategory::LayerStyles, format!("{what}: {full} (gradient colours are not decoded, EffectCraft's default gradient kept)"));
+            col.lose(LossCategory::LayerStyles, format!("{what}: {full} (gradient colours are not decoded, Freehold Effect's default gradient kept)"));
         }
         return;
     }

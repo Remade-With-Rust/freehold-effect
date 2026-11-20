@@ -158,7 +158,7 @@ fn each_type_offers_the_dimensions_its_layer_has() {
 fn a_created_primitive_survives_save_and_reopen() {
     let mut h = harness();
     create_ring(&mut h);
-    let path = std::env::temp_dir().join(format!("ec-ui-new-primitive-{}.ecproj", std::process::id()));
+    let path = std::env::temp_dir().join(format!("ec-ui-new-primitive-{}.free-effect", std::process::id()));
     h.state_mut().session.execute("file.saveAs", json!({"path": path.to_string_lossy()})).unwrap();
     let mut o = Session::default();
     o.execute("file.open", json!({"path": path.to_string_lossy()})).unwrap();

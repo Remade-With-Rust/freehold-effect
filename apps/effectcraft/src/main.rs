@@ -1,6 +1,6 @@
 //! EffectCraft desktop app.
 //!
-//! Usage: `effectcraft [--control <port>] [--demo|--empty|--home] [--] [project.ecproj | media files…]`
+//! Usage: `effectcraft [--control <port>] [--demo|--empty|--home] [--] [project.free-effect | media files…]`
 //!
 //! An unknown option or a bad port prints an error and exits with status 1 before anything starts.
 //!
@@ -60,7 +60,7 @@ fn is_project_file(path: &str) -> bool {
     std::path::Path::new(path)
         .extension()
         .and_then(std::ffi::OsStr::to_str)
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("ecproj") || ext.eq_ignore_ascii_case("ecprojx"))
+        .is_some_and(effectcraft_engine::project::freehold::is_project_ext)
 }
 
 /// winit 0.30 cannot deliver native Wayland file drops. XWayland can.
@@ -187,9 +187,12 @@ fn start_helpers_if_opted_in(session: &mut effectcraft_engine::Session) {
 /// Builds the session, loads settings, plugins, the requested project/media and the optional control server, then
 /// reports startup failure through `startup_failed`. Returns the event loop's result.
 fn main() -> eframe::Result {
+    // Freehold (FH-21): expressions, plug-ins and startup scripts off until a person turns them on;
+    // the person's choices are read from the settings folder below.
+    effectcraft_engine::project::freehold::run::start_with_everything_off();
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if crash_report::maybe_run(&args, |description| {
-        rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title("EffectCraft diagnostic report").set_description(description).show();
+        rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title("Freehold Effect diagnostic report").set_description(description).show();
     }) {
         return Ok(());
     }
@@ -217,23 +220,23 @@ fn run_desktop(reporter: &crash_report::Shutdown) -> eframe::Result {
     let Args { control_port, files, demo, home } = match parse_args(std::env::args().skip(1), std::env::var("EFFECTCRAFT_CONTROL_PORT")) {
         Ok(Some(args)) => args,
         Ok(None) => {
-            println!("effectcraft {}", env!("CARGO_PKG_VERSION"));
+            println!("freehold-effect {}", env!("CARGO_PKG_VERSION"));
             return Ok(());
         }
         // Before the session log, preferences and the window: nothing has started yet.
         Err(e) => {
-            eprintln!("effectcraft: {e}");
+            eprintln!("freehold-effect: {e}");
             std::process::exit(1);
         }
     };
-    // The session log lives in the settings folder (`Logs/effectcraft.log`, the previous two runs
+    // The session log lives in the settings folder (`Logs/freehold-effect.log`, the previous two runs
     // kept): a launch from the Dock or a menu has no terminal. Opened after the arguments, so
     // `--version` leaves no file behind; records logged until now are written to it first.
     let run_id = crash_report::run_id();
     if let Some(dir) = effectcraft_host::config_dir() {
         let header = format!("{}\n", crash_report::session_marker(&run_id));
         match effectcraft_engine::logging::attach_session_log_with_header(&effectcraft_engine::logging::log_dir(Some(&dir)), &header) {
-            Ok(path) => log::info!("effectcraft {}, log file {}", env!("CARGO_PKG_VERSION"), path.display()),
+            Ok(path) => log::info!("freehold-effect {}, log file {}", env!("CARGO_PKG_VERSION"), path.display()),
             Err(e) => log::warn!("no log file: {e}"),
         }
     }
@@ -265,7 +268,7 @@ fn run_desktop(reporter: &crash_report::Shutdown) -> eframe::Result {
     let notice = launch.notice.take();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("EffectCraft")
+            .with_title("Freehold Effect")
             .with_inner_size(window::DEFAULT_SIZE)
             .with_min_inner_size(window::MIN_SIZE)
             .with_drag_and_drop(true)
@@ -280,7 +283,7 @@ fn run_desktop(reporter: &crash_report::Shutdown) -> eframe::Result {
     };
     // Start-up milestones go to stderr and the session log, so a window that never appears
     // shows how far start-up got (#234).
-    log::info!("effectcraft {}: opening the window", env!("CARGO_PKG_VERSION"));
+    log::info!("freehold-effect {}: opening the window", env!("CARGO_PKG_VERSION"));
     // Registered before the event loop starts, so it catches the Finder event that launched us as
     // well as later ones. Lives until the event loop returns; the app creator only borrows it.
     #[cfg(target_os = "macos")]
@@ -289,7 +292,7 @@ fn run_desktop(reporter: &crash_report::Shutdown) -> eframe::Result {
     let apple_events = &apple_events;
     let desktop_reporter = reporter.clone();
     let result = eframe::run_native(
-        "EffectCraft",
+        "Freehold Effect",
         options,
         Box::new(move |cc| {
             EffectcraftApp::install_ime_reset_hooks(&cc.egui_ctx);
@@ -340,6 +343,7 @@ fn run_desktop(reporter: &crash_report::Shutdown) -> eframe::Result {
             // Settings, shortcut presets and the crash-recovery sentinel live in the platform
             // config directory. Agent-driven runs (`--control`) skip crash recovery.
             if let Some(dir) = effectcraft_host::config_dir() {
+                effectcraft_engine::project::freehold::run::remember_choices_in(dir.clone());
                 // WebAssembly effect plug-ins in <config>/Plug-ins load before the menus are built.
                 let plugins = dir.join(effectcraft_engine::commands::PLUGINS_DIR);
                 if plugins.is_dir() {
@@ -363,7 +367,11 @@ fn run_desktop(reporter: &crash_report::Shutdown) -> eframe::Result {
             let recovery = if control_port.is_none() { session.begin_recovery() } else { None };
             let project = files.iter().find(|f| is_project_file(f)).cloned();
             if let Some(p) = project {
-                if let Err(e) = session.execute("file.open", json!({"path": p})) {
+                // Freehold: a project named on the command line asks like any open by a person, unless an
+                // agent drives the app (`--control`)
+                let open = |s: &mut effectcraft_engine::Session| s.execute("file.open", json!({"path": p}));
+                let opened = if control_port.is_some() { effectcraft_engine::freehold_paths::as_agent(|| open(&mut session)) } else { open(&mut session) };
+                if let Err(e) = opened {
                     log::warn!("{p}: {e}");
                 }
             } else if demo {
@@ -399,26 +407,26 @@ fn run_desktop(reporter: &crash_report::Shutdown) -> eframe::Result {
                 rfd::FileDialog::new().add_filter("Media", exts).pick_files().unwrap_or_default().into_iter().map(|p| p.to_string_lossy().to_string()).collect()
             }));
             app.hooks.pick_save = Some(Box::new(|name: &str| {
-                rfd::FileDialog::new().add_filter("EffectCraft Project", &["ecproj"]).set_file_name(name).save_file().map(|p| p.to_string_lossy().to_string())
+                rfd::FileDialog::new().add_filter("Freehold Effect Project", &["free-effect"]).set_file_name(name).save_file().map(|p| p.to_string_lossy().to_string())
             }));
             // The window closes after a lost graphics device (#591); say why, unless an agent drives
             // the app through the control channel.
             if control_port.is_none() {
                 app.hooks.device_lost = Some(Box::new(|saved: Option<Result<String, String>>| {
                     let saved = match saved {
-                        Some(Ok(path)) => format!("\n\nYour unsaved changes were saved to:\n{path}\n\nReopen EffectCraft to recover them."),
+                        Some(Ok(path)) => format!("\n\nYour unsaved changes were saved to:\n{path}\n\nReopen Freehold Effect to recover them."),
                         Some(Err(e)) => format!("\n\nYour unsaved changes could not be saved ({e})."),
                         None => String::new(),
                     };
                     rfd::MessageDialog::new()
                         .set_level(rfd::MessageLevel::Error)
-                        .set_title("EffectCraft: graphics device lost")
-                        .set_description(format!("The graphics driver stopped responding, so EffectCraft has to close.{saved}"))
+                        .set_title("Freehold Effect: graphics device lost")
+                        .set_description(format!("The graphics driver stopped responding, so Freehold Effect has to close.{saved}"))
                         .show();
                 }));
             }
             app.hooks.pick_open_project = Some(Box::new(|| {
-                rfd::FileDialog::new().add_filter("EffectCraft Project", &["ecproj", "ecprojx"]).pick_file().map(|p| p.to_string_lossy().to_string())
+                rfd::FileDialog::new().add_filter("Freehold Effect Project", &effectcraft_engine::project::freehold::project_open_extensions()).pick_file().map(|p| p.to_string_lossy().to_string())
             }));
             app.hooks.system_theme = appearance::service();
             app.hooks.audio_device = Some(Box::new(audio_out::open));
@@ -503,7 +511,7 @@ fn wgpu_options(backends: Option<eframe::wgpu::Backends>) -> eframe::WgpuConfigu
 /// so memory the compositor frees on the shared device goes back to the driver.
 fn device_descriptor(adapter: eframe::wgpu::Limits) -> eframe::wgpu::DeviceDescriptor<'static> {
     eframe::wgpu::DeviceDescriptor {
-        label: Some("EffectCraft device"),
+        label: Some("Freehold Effect device"),
         required_limits: device_limits(adapter),
         memory_hints: eframe::wgpu::MemoryHints::MemoryUsage,
         ..Default::default()
@@ -522,17 +530,17 @@ fn device_limits(adapter: eframe::wgpu::Limits) -> eframe::wgpu::Limits {
 fn startup_failed(e: &eframe::Error, gl_next: bool) {
     let next = if gl_next { "The next launch will try OpenGL instead. " } else { "" };
     let message = format!(
-        "EffectCraft couldn't start its window: {e}\n\n{next}Updating the graphics driver often helps. If it keeps happening, please report it at https://github.com/storytold/effectcraft/issues with this message."
+        "Freehold Effect couldn't start its window: {e}\n\n{next}Updating the graphics driver often helps. If it keeps happening, please report it at https://mata.network/help with this message."
     );
     // Standard error and the session log; standard error alone when RUST_LOG turned errors off.
     if log::log_enabled!(log::Level::Error) {
         log::error!("{message}");
     } else {
-        eprintln!("effectcraft: {message}");
+        eprintln!("freehold-effect: {message}");
     }
     let _ = rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title("EffectCraft")
+        .set_title("Freehold Effect")
         .set_description(message)
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
@@ -632,7 +640,7 @@ fn disable_app_nap() {
     {
         use objc2_foundation::{NSActivityOptions, NSProcessInfo, NSString};
         let info = NSProcessInfo::processInfo();
-        let reason = NSString::from_str("EffectCraft control channel");
+        let reason = NSString::from_str("Freehold Effect control channel");
         let opts = NSActivityOptions::UserInitiatedAllowingIdleSystemSleep | NSActivityOptions::LatencyCritical;
         // Leaked on purpose: the activity lasts for the life of the process.
         std::mem::forget(info.beginActivityWithOptions_reason(opts, &reason));
@@ -714,20 +722,20 @@ mod tests {
         let d = super::device_descriptor(big);
         assert!(matches!(d.memory_hints, eframe::wgpu::MemoryHints::MemoryUsage));
         assert_eq!(d.required_limits.max_texture_dimension_2d, 16384);
-        assert_eq!(d.label, Some("EffectCraft device"));
+        assert_eq!(d.label, Some("Freehold Effect device"));
     }
 
-    /// A positional .ecprojx is a project file, not an unsupported media import (#528).
+    /// A positional .free-effect-xml is a project file, not an unsupported media import (#528).
     #[test]
     fn launch_classifies_xml_and_json_projects_as_projects() {
-        for path in ["Copy.ecprojx", "/tmp/Scene.ecproj", "C:\\\\work\\\\Shot.ECPROJX"] {
+        for path in ["Copy.free-effect-xml", "/tmp/Scene.free-effect", "C:\\\\work\\\\Shot.FREE-EFFECT-XML"] {
             assert!(super::is_project_file(path), "{path}");
         }
-        for path in ["scene.ecprojx.png", "scene.mp4", "scene", "copy.ecprojx.bak"] {
+        for path in ["scene.free-effect-xml.png", "scene.mp4", "scene", "copy.free-effect-xml.bak"] {
             assert!(!super::is_project_file(path), "{path}");
         }
-        let files = ["scene.ecprojx".to_string(), "clip.mov".to_string()];
-        assert_eq!(files.iter().find(|f| super::is_project_file(f)).map(String::as_str), Some("scene.ecprojx"));
+        let files = ["scene.free-effect-xml".to_string(), "clip.mov".to_string()];
+        assert_eq!(files.iter().find(|f| super::is_project_file(f)).map(String::as_str), Some("scene.free-effect-xml"));
         assert_eq!(files.iter().filter(|f| !super::is_project_file(f)).map(String::as_str).collect::<Vec<_>>(), vec!["clip.mov"],);
     }
 
@@ -737,8 +745,8 @@ mod tests {
         assert_eq!(parse(&[]), Some(Args::default()));
         assert!(parse(&["--demo"]).is_some_and(|a| a.demo));
         assert!(parse(&["--demo", "--empty"]).is_some_and(|a| !a.demo));
-        let a = parse(&["--control", "9877", "--home", "a.ecproj"]).unwrap_or_default();
-        assert_eq!((a.control_port, a.home, a.files), (Some(9877), Some(true), vec!["a.ecproj".to_string()]));
+        let a = parse(&["--control", "9877", "--home", "a.free-effect"]).unwrap_or_default();
+        assert_eq!((a.control_port, a.home, a.files), (Some(9877), Some(true), vec!["a.free-effect".to_string()]));
         assert_eq!(parse(&["--version"]), None);
         assert_eq!(parse_env(&[], Ok("9000".into())).unwrap().map(|a| a.control_port), Some(Some(9000)));
     }

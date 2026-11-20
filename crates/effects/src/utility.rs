@@ -347,7 +347,7 @@ pub fn load_lut(src: &str) -> Option<Arc<Lut>> {
     // `.cube` text always spans lines (a size header, then data rows); a path never does, even one
     // whose file name contains `LUT_` (#3454). Trimmed, as the path is, so a trailing newline is a path.
     let inline = src.trim().contains('\n');
-    let parsed = if inline { parse_cube(src) } else { std::fs::read_to_string(src.trim()).ok().and_then(|t| parse_cube(&t)) }.map(Arc::new);
+    let parsed = if inline { parse_cube(src) } else { crate::freehold_files::read_text(src.trim()).and_then(|t| parse_cube(&t)) }.map(Arc::new);
     if let Ok(mut m) = cache.lock() {
         m.insert(src.to_string(), parsed.clone());
     }

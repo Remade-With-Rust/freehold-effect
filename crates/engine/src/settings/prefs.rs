@@ -72,7 +72,7 @@ pub struct Prefs {
     pub recent_projects: Vec<String>,
     /// File ▸ Import Recent Footage, newest first.
     pub recent_footage: Vec<String>,
-    /// Animation ▸ Recent Animation Presets (`.ecpreset` paths or built-in preset ids), newest
+    /// Animation ▸ Recent Animation Presets (`.free-effect-preset` paths or built-in preset ids), newest
     /// first.
     pub recent_presets: Vec<String>,
     /// File ▸ Scripts ▸ Recent Script Files, newest first, at most [`MAX_RECENT_SCRIPTS`].

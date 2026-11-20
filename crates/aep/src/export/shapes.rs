@@ -586,7 +586,7 @@ pub(crate) fn plan_contents(contents: &PropGroup, what: &str, depth: usize, cx: 
                 if g.get("copyOffset").is_some_and(|p| p.has_expression()) {
                     cx.col.lose(
                         LossCategory::ShapeLayers,
-                        format!("{w}: the expression on Offset Paths' Copy Offset is written as it is (After Effects' value is 1 more than EffectCraft's)"),
+                        format!("{w}: the expression on Offset Paths' Copy Offset is written as it is (After Effects' value is 1 more than Freehold Effect's)"),
                     );
                 }
                 "ADBE Vector Filter - Offset"

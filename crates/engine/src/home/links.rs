@@ -1,27 +1,25 @@
-//! Community and project links (shown in Help ▸, the About dialog, the start screen and the
-//! header's Discord button).
+//! Help and problem-report links (shown in Help ▸, the About dialog and the start screen); all
+//! of them go to MATA's help or its problem reports.
 
-pub const APP_NAME: &str = "EffectCraft";
-pub const APP_SLUG: &str = "effectcraft";
-pub const DISCORD: &str = "https://discord.gg/artcraft";
-pub const WEBSITE: &str = "https://getartcraft.com";
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/effectcraft";
-pub const GITHUB: &str = "https://github.com/storytold/effectcraft";
-pub const ISSUES: &str = "https://github.com/storytold/effectcraft/issues";
+pub const APP_NAME: &str = "Freehold Effect";
+pub const APP_SLUG: &str = "freehold-effect";
+pub const WEBSITE: &str = "https://mata.network/help";
+pub const APP_PAGE: &str = "https://mata.network/help";
+pub const GITHUB: &str = "https://mata.network/help";
+pub const ISSUES: &str = "https://mata.network/help";
 
-/// Sibling apps of the ArtCraft family: (name, what it is, GitHub repo, app page).
+/// Other apps offered from Home (none in Freehold Effect: MATA offers the tools).
 pub const SIBLINGS: &[(&str, &str)] = &[
-    ("PhotoCraft", "photocraft"),
-    ("VectorCraft", "vectorcraft"),
-    ("FilmCraft", "filmcraft"),
-    ("LightCraft", "lightcraft"),
-    ("PdfCraft", "pdfcraft"),
-    ("DesignCraft", "designcraft"),
 ];
 
 pub fn github_of(slug: &str) -> String {
-    format!("https://github.com/storytold/{slug}")
+    let _ = slug;
+    HELP_URL.to_string()
 }
 pub fn page_of(slug: &str) -> String {
-    format!("https://getartcraft.com/apps/{slug}")
+    let _ = slug;
+    HELP_URL.to_string()
 }
+
+/// MATA's help: where every link above goes.
+const HELP_URL: &str = "https://mata.network/help";

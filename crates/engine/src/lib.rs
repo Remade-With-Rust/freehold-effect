@@ -13,7 +13,10 @@
 mod analysis;
 mod background;
 pub mod cmd;
+pub mod control_auth;
 mod footage;
+mod freehold_run;
+pub mod freehold_paths;
 pub mod history;
 mod home;
 mod interchange;

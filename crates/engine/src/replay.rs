@@ -9,7 +9,7 @@
 //! comments):
 //!
 //! ```text
-//! {"start": "new" | "demo" | {"project": "path.ecproj"}, "allow_errors"?: bool}   optional, first
+//! {"start": "new" | "demo" | {"project": "path.free-effect"}, "allow_errors"?: bool}   optional, first
 //! {"command": "comp.new", "params": {...}, "expect_error"?: true | "substring"}
 //! {"expect": {"query": "prop.get", "params": {...}, "pointer"?: "/value", "equals"?: ...}}
 //! {"expect_no_error": true}
@@ -194,7 +194,7 @@ pub fn export(s: &Session, crash: Option<Value>) -> String {
     let mut head = Map::new();
     head.insert("start".into(), json!("new"));
     head.insert("version".into(), json!(VERSION));
-    head.insert("app".into(), json!(format!("EffectCraft {}", env!("CARGO_PKG_VERSION"))));
+    head.insert("app".into(), json!(format!("Freehold Effect {}", env!("CARGO_PKG_VERSION"))));
     head.insert("os".into(), json!(std::env::consts::OS));
     head.insert("exported".into(), json!(unix_secs()));
     if let Some(c) = crash {
@@ -617,7 +617,7 @@ mod tests {
             "{\"command\": \"comp.new\"}\n{\"start\": \"new\"}",
             "{\"what\": 1}",
             "{\"expect_no_error\": true}",
-            "{\"start\": {\"project\": \"/no/such/file.ecproj\"}}",
+            "{\"start\": {\"project\": \"/no/such/file.free-effect\"}}",
         ] {
             let r = replay(bad);
             assert!(!r.ok && !r.panicked, "{bad}: {r:?}");
@@ -727,7 +727,7 @@ mod revert_tests {
     #[test]
     fn save_as_then_revert_exports_a_replayable_open() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("saved.ecproj");
+        let path = dir.path().join("saved.free-effect");
         let mut s = Session::new();
         s.execute("comp.new", json!({"name": "Saved"})).unwrap();
         s.execute("file.saveAs", json!({"path": path})).unwrap();

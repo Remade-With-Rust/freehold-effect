@@ -217,7 +217,7 @@ pub fn kind_of(path: &str) -> Option<&'static str> {
         Some("data")
     } else if MODEL.contains(&e) {
         Some("model")
-    } else if matches!(e, "ecproj" | "ectemplate" | "json5") {
+    } else if effectcraft_project::freehold::is_json_project_ext(e) || effectcraft_project::freehold::is_template_ext(e) || e == "json5" {
         Some("project")
     } else {
         None

@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 /// Nextest archives relocate binaries; plain Cargo keeps the compile-time path valid.
 fn binary() -> std::ffi::OsString {
-    std::env::var_os("NEXTEST_BIN_EXE_effectcraft").unwrap_or_else(|| env!("CARGO_BIN_EXE_effectcraft").into())
+    std::env::var_os("NEXTEST_BIN_EXE_effectcraft").unwrap_or_else(|| env!("CARGO_BIN_EXE_freehold-effect").into())
 }
 
 /// A settings folder of its own, so a launch that got past the arguments would show up as
@@ -43,7 +43,7 @@ fn rejects(name: &str, args: &[&str], env: &[(&str, &str)], message: &str) {
     assert!(!timed_out, "{args:?}: the app started or did not exit promptly");
     assert_eq!(out.status.code(), Some(1), "{args:?}");
     assert!(out.stdout.is_empty(), "{args:?}: {:?}", String::from_utf8_lossy(&out.stdout));
-    assert_eq!(String::from_utf8(out.stderr).unwrap(), format!("effectcraft: {message}\n"), "{args:?}");
+    assert_eq!(String::from_utf8(out.stderr).unwrap(), format!("freehold-effect: {message}\n"), "{args:?}");
     let written: Vec<_> = std::fs::read_dir(&config).unwrap().collect();
     assert!(written.is_empty(), "{args:?}: wrote {written:?}");
     let _ = std::fs::remove_dir_all(&config);
@@ -72,5 +72,5 @@ fn a_bad_control_port_stops_the_launch() {
 fn version_still_prints_with_a_bad_port_variable() {
     let out = Command::new(binary()).arg("--version").env("EFFECTCRAFT_CONTROL_PORT", "abc").output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    assert_eq!(String::from_utf8(out.stdout).unwrap(), format!("effectcraft {}\n", env!("CARGO_PKG_VERSION")));
+    assert_eq!(String::from_utf8(out.stdout).unwrap(), format!("freehold-effect {}\n", env!("CARGO_PKG_VERSION")));
 }
