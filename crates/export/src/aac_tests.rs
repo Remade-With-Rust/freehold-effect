@@ -135,7 +135,7 @@ struct Movie {
 fn movie(bytes: Vec<u8>) -> Movie {
     let file = filmcraft_isobmff::open(bytes.clone()).unwrap();
     let (ti, t) = file.tracks.iter().enumerate().find(|(_, t)| matches!(t.entries[0].codec, filmcraft_isobmff::CodecConfig::Aac(_))).expect("an AAC track");
-    let filmcraft_isobmff::CodecConfig::Aac(cfg) = &t.entries[0].codec else { unreachable!() };
+    let filmcraft_isobmff::CodecConfig::Aac(cfg) = &t.entries[0].codec else { panic!("the AAC track found above has an AAC entry") };
     let video = file.tracks.iter().find(|t| matches!(t.kind, filmcraft_isobmff::TrackKind::Video)).expect("a picture track");
     let picture = if video.edits.is_empty() { video.tkhd_duration } else { video.edits.iter().map(|e| e.segment_duration).sum() };
     Movie {
