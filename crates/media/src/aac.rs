@@ -8,8 +8,8 @@ use std::io;
 
 // House (Remade With Rust): the configuration is read with rusty_aac, FilmCraft's AAC decoder
 // since its house swap (craft-audio's reader before).
-use rusty_aac::config::StreamConfig;
 use filmcraft_media::ByteReader;
+use rusty_aac::config::StreamConfig;
 
 /// How far into an MPEG TS / PS file the audio streams are looked for: the stream is indexed as
 /// far as this, not through the whole file.

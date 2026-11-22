@@ -9,9 +9,9 @@ use std::io::Cursor;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use craft_audio::aac::{AudioSpecificConfig, Encoder, EncoderConfig, ProgramConfig};
 use effectcraft_media::{MediaPool, probe, probe_bytes};
 use effectcraft_time::Tick;
-use craft_audio::aac::{AudioSpecificConfig, Encoder, EncoderConfig, ProgramConfig};
 
 const RATE: u32 = 48_000;
 /// Tone frequencies by channel; an LFE gets [`LFE_TONE`], which its element can carry.

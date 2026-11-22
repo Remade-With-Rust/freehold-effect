@@ -223,7 +223,11 @@ fn check_movie(format: OutputFormat, rate: u32, channels: u32, min_snr: f64) {
     let m = movie(file(&files, ".mp4"));
     // priming (1024) + the range + padding, in whole frames
     assert_eq!(m.units.len(), samples.div_ceil(1024) + 1, "{format:?} {rate} Hz × {channels}: access units");
-    assert_eq!(m.edits, vec![filmcraft_isobmff::Edit { segment_duration: samples as u64, media_time: 1024, media_rate: 0x1_0000 }], "{format:?}: the edit trims priming and padding");
+    assert_eq!(
+        m.edits,
+        vec![filmcraft_isobmff::Edit { segment_duration: samples as u64, media_time: 1024, media_rate: 0x1_0000 }],
+        "{format:?}: the edit trims priming and padding"
+    );
     assert_eq!(m.movie_timescale, rate, "{format:?}: the movie counts in samples");
     assert_eq!(m.picture, samples as u64, "{format:?}: the picture lasts the range, from the same start as the sound");
     assert_eq!(m.movie_duration, samples as u64, "{format:?}: the movie lasts the range, not the padding");
