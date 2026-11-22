@@ -12,7 +12,7 @@
 //!   (same value, its own name and place); a control's ⋯ menu adds a mirror, links the selected
 //!   timeline property (the control then drives both) or unlinks one. Mirrors and linked
 //!   controls are badged (`essential.control.<id>.badge`, `.menu`).
-//! - **Export Template…** writes an open `.ectemplate`.
+//! - **Export Template…** writes an open `.free-effect-templatez`.
 //! - With a precomp layer that has Essential Properties selected, its instance values: edit them
 //!   (overrides), Revert or Push to Comp.
 //!

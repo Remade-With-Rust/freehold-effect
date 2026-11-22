@@ -1,5 +1,5 @@
 //! Essential Graphics: authoring controls, master properties (per-instance overrides, Push to
-//! Comp, Revert), `.ectemplate` export/import, and Responsive Design — Time.
+//! Comp, Revert), `.free-effect-templatez` export/import, and Responsive Design — Time.
 
 use effectcraft_project::essential;
 use effectcraft_project::{ItemId, LayerId};
@@ -220,20 +220,20 @@ fn mirrored_and_linked_properties() {
 
 #[test]
 fn template_export_import_round_trip_with_overrides() {
-    let dir = out_dir("ectemplate");
+    let dir = out_dir("free-effect-templatez");
     let (mut s, card, _solid, ids) = card();
-    let path = dir.join("Lower Card.ectemplate").to_string_lossy().to_string();
+    let path = dir.join("Lower Card.free-effect-templatez").to_string_lossy().to_string();
     let r = s.execute("essential.exportTemplate", json!({"comp": card.0, "path": path})).unwrap();
     assert_eq!(r["name"], "Lower Card");
     let info = s.execute("essential.templateInfo", json!({"path": path})).unwrap();
-    assert_eq!(info["format"], "effectcraft-template");
+    assert_eq!(info["format"], "freehold-effect.template");
     assert_eq!(info["width"], 64);
     let kinds: Vec<&str> = info["controls"].as_array().unwrap().iter().map(|c| c["kind"].as_str().unwrap()).collect();
     assert_eq!(kinds, ["property", "property", "group", "property", "comment"]);
     assert_eq!(info["controls"][3]["group"], ids["group"]);
     let entries = effectcraft_lottie::zip::read_stored(&std::fs::read(&path).unwrap());
     let names: Vec<&str> = entries.iter().map(|(n, _)| n.as_str()).collect();
-    assert!(names.contains(&"manifest.json") && names.contains(&"project.ecproj") && names.contains(&"poster.png"), "{names:?}");
+    assert!(names.contains(&"manifest.json") && names.contains(&"project.free-effect") && names.contains(&"poster.png"), "{names:?}");
 
     // A fresh project imports it and gets an instance in its active comp.
     let mut t = Session::default();
@@ -270,8 +270,8 @@ fn template_export_import_round_trip_with_overrides() {
     assert_ne!(r2["comp"], r["comp"]);
     assert!(r2["layer"].is_null());
     // Not a template.
-    std::fs::write(dir.join("bad.ectemplate"), b"nope").unwrap();
-    assert!(t.execute("essential.importTemplate", json!({"path": dir.join("bad.ectemplate").to_string_lossy()})).is_err());
+    std::fs::write(dir.join("bad.free-effect-templatez"), b"nope").unwrap();
+    assert!(t.execute("essential.importTemplate", json!({"path": dir.join("bad.free-effect-templatez").to_string_lossy()})).is_err());
 }
 
 #[test]
@@ -280,7 +280,7 @@ fn template_import_writes_media_only_into_its_media_folder() {
     let dir = root.join("a").join("b");
     std::fs::create_dir_all(&dir).unwrap();
     let (mut s, card, _solid, _ids) = card();
-    let src = dir.join("Src.ectemplate");
+    let src = dir.join("Src.free-effect-templatez");
     s.execute("essential.exportTemplate", json!({"comp": card.0, "path": src.to_string_lossy()})).unwrap();
     let mut entries = effectcraft_lottie::zip::read_stored(&std::fs::read(&src).unwrap());
     std::fs::remove_file(&src).unwrap();
@@ -302,7 +302,7 @@ fn template_import_writes_media_only_into_its_media_folder() {
     ] {
         entries.push((name.to_string(), b"data".to_vec()));
     }
-    let path = dir.join("T.ectemplate");
+    let path = dir.join("T.free-effect-templatez");
     std::fs::write(&path, effectcraft_lottie::zip::store(&entries)).unwrap();
     s.execute("essential.importTemplate", json!({"path": path.to_string_lossy()})).unwrap();
 

@@ -43,17 +43,17 @@ fn hostile_project() -> String {
 
 #[test]
 fn a_hostile_project_opens_within_the_limits_and_says_what_changed() {
-    let json_path = tmp("Hostile.ecproj");
+    let json_path = tmp("Hostile.free-effect");
     let text = hostile_project();
     std::fs::write(&json_path, &text).unwrap();
-    let xml_path = tmp("Hostile.ecprojx");
+    let xml_path = tmp("Hostile.free-effect-xml");
     std::fs::write(&xml_path, crate::xml_project::to_xml(&text).unwrap()).unwrap();
     for path in [json_path, xml_path] {
         let mut s = Session::default();
         let r = s.execute("file.open", json!({"path": path})).unwrap();
         let repaired = r["repaired"].as_array().unwrap();
         assert!(repaired.iter().any(|n| n.as_str().unwrap().contains("4000000000 × 0 px → 30000 × 1 px")), "{path}: {repaired:?}");
-        let toast = s.drain_events().into_iter().any(|e| matches!(e, Event::Toast { message, .. } if message.contains("outside EffectCraft's limits")));
+        let toast = s.drain_events().into_iter().any(|e| matches!(e, Event::Toast { message, .. } if message.contains("outside Freehold Effect's limits")));
         assert!(toast, "{path}");
         let (cid, c) = s.project.comps().next().map(|(id, c)| (*id, c.clone())).unwrap();
         assert_eq!((c.width, c.height), (limits::MAX_SIZE, 1));
@@ -141,7 +141,7 @@ fn a_project_with_a_precomp_cycle_opens_adds_and_renders_without_running_out_of_
             std::sync::Arc::make_mut(cc).layers.push(l);
         }
     }
-    let path = tmp("cycle.ecproj");
+    let path = tmp("cycle.free-effect");
     std::fs::write(&path, s.project.to_file_json().unwrap()).unwrap();
     let mut t = Session::default();
     t.execute("file.open", json!({"path": path})).unwrap();

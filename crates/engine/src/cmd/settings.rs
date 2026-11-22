@@ -37,6 +37,7 @@ fn prefs_set(s: &mut Session, p: &Value) -> Result<Value> {
     if s.running_for_script() && !next.scripting.same_permissions(&s.prefs.scripting) {
         return Err(EngineError::Other(SCRIPT_PERMISSIONS.into()));
     }
+    crate::freehold_run::sync_choices(&s.prefs, &next);
     s.prefs = next;
     s.prefs_changed();
     s.save_prefs();

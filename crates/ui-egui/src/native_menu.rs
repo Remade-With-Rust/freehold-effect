@@ -564,7 +564,7 @@ mod tests {
         }
         let mut translated = vec![];
         labels(&build(&app).menus, &mut translated);
-        assert_eq!(translated, ["Служби", "Приховати EffectCraft", "Приховати решту", "Показати все"]);
+        assert_eq!(translated, ["Служби", "Приховати Freehold Effect", "Приховати решту", "Показати все"]);
     }
 
     #[test]
@@ -585,7 +585,7 @@ mod tests {
         }
         let mut translated = vec![];
         labels(&build(&app).menus, &mut translated);
-        assert_eq!(translated, ["Tjänster", "Dölj EffectCraft", "Göm övriga", "Visa alla"]);
+        assert_eq!(translated, ["Tjänster", "Dölj Freehold Effect", "Göm övriga", "Visa alla"]);
     }
 
     #[test]
@@ -606,7 +606,7 @@ mod tests {
         }
         let mut translated = vec![];
         labels(&build(&app).menus, &mut translated);
-        assert_eq!(translated, ["Služby", "Skrýt EffectCraft", "Skrýt ostatní", "Zobrazit vše"]);
+        assert_eq!(translated, ["Služby", "Skrýt Freehold Effect", "Skrýt ostatní", "Zobrazit vše"]);
     }
 
     #[test]
@@ -627,7 +627,7 @@ mod tests {
         }
         let mut translated = vec![];
         labels(&build(&app).menus, &mut translated);
-        assert_eq!(translated, ["Usługi", "Ukryj EffectCraft", "Ukryj pozostałe", "Pokaż wszystko"]);
+        assert_eq!(translated, ["Usługi", "Ukryj Freehold Effect", "Ukryj pozostałe", "Pokaż wszystko"]);
     }
 
     #[test]
@@ -648,7 +648,7 @@ mod tests {
         }
         let mut translated = vec![];
         labels(&build(&app).menus, &mut translated);
-        assert_eq!(translated, ["სერვისები", "EffectCraft-ის დამალვა", "სხვების დამალვა", "ყველას ჩვენება"]);
+        assert_eq!(translated, ["სერვისები", "Freehold Effect-ის დამალვა", "სხვების დამალვა", "ყველას ჩვენება"]);
     }
 
     #[test]
@@ -768,10 +768,10 @@ mod tests {
         assert_eq!(lock, Some(true));
         assert_ne!(undo(&spec0), undo(&spec1));
         // A recent project changes the structure (Open Recent grows).
-        app.session.prefs.push_recent("/tmp/Recent Test.ecproj");
+        app.session.prefs.push_recent("/tmp/Recent Test.free-effect");
         let spec2 = build(&app);
         assert_ne!(spec1.structure(), spec2.structure());
-        assert!(spec2.items().iter().any(|i| i.command == "file.openRecent" && i.label == "Recent Test.ecproj"));
+        assert!(spec2.items().iter().any(|i| i.command == "file.openRecent" && i.label == "Recent Test.free-effect"));
     }
 
     /// A script's key changed to another key changes the key, so the File ▸ Scripts entry gets

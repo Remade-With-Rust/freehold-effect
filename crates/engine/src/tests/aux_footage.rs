@@ -183,7 +183,7 @@ fn a_watch_folder_render_gives_the_host_set_back() {
     std::fs::create_dir_all(&dir).unwrap();
     let mut other = Session::default();
     other.execute("comp.new", json!({"name": "Idle", "width": 8, "height": 8, "duration": 1})).unwrap();
-    other.execute("file.saveAs", json!({"path": dir.join("idle.ecproj").to_string_lossy()})).unwrap();
+    other.execute("file.saveAs", json!({"path": dir.join("idle.free-effect").to_string_lossy()})).unwrap();
 
     let rec = Arc::new(Recorder::default());
     let mut s = session(&rec);

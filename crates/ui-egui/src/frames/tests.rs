@@ -1738,7 +1738,7 @@ fn disk_keys_survive_save_and_reopen() {
     let adj = s.execute("layer.newAdjustment", json!({})).unwrap()["layer"].clone();
     s.execute("effect.apply", json!({"layers": [adj], "effect": "Gaussian Blur"})).unwrap();
     let before = disk_cache::comp_content_key(&s.project, cid);
-    let path = dir.join("keys.ecproj");
+    let path = dir.join("keys.free-effect");
     s.execute("file.saveAs", json!({"path": path.to_string_lossy()})).unwrap();
     let mut again = effectcraft_host::session();
     again.execute("file.open", json!({"path": path.to_string_lossy()})).unwrap();

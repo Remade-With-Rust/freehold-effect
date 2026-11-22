@@ -4,9 +4,9 @@
 //!   `ATTRIBUTION.md`): each builds its project by running engine commands on a scratch session,
 //!   so it is exactly what a user could make by hand. Their thumbnails are rendered by our own
 //!   renderer the first time they are asked for.
-//! - **User templates**: File ▸ Save as Template… writes the open project as an `.ectemplate`
+//! - **User templates**: File ▸ Save as Template… writes the open project as an `.free-effect-templatez`
 //!   (the open template container of `essential.exportTemplate`: a stored ZIP with
-//!   `manifest.json` (`kind: "project"`), `project.ecproj`, `poster.png` and `thumb.txt`) into
+//!   `manifest.json` (`kind: "project"`), `project.free-effect`, `poster.png` and `thumb.txt`) into
 //!   the config store's `Templates` folder.
 //! - **Embedded footage**: saving embeds the footage files the project reads (default on,
 //!   `embedFootage`), as `media/<item>/<file>` entries like `essential.exportTemplate`, up to
@@ -37,7 +37,7 @@ use crate::{EngineError, Result, Session, cmd, query};
 /// The config-store folder user templates live in.
 pub const TEMPLATES_DIR: &str = "Templates";
 /// Template file extension.
-pub const EXT: &str = "ectemplate";
+pub const EXT: &str = "free-effect-templatez";
 /// Default cap on the footage a saved template embeds (MB, all files together).
 pub const EMBED_LIMIT_MB: f64 = 256.0;
 /// Folder (under the settings folder) that footage extracted from templates goes to.
@@ -531,7 +531,7 @@ fn user_dir(s: &Session) -> Option<PathBuf> {
     s.config.as_ref()?.dir().map(|d| d.join(TEMPLATES_DIR))
 }
 
-/// File names of the user templates (`*.ectemplate`), sorted.
+/// File names of the user templates (`*.free-effect-templatez`), sorted.
 pub fn user_files(s: &Session) -> Vec<String> {
     let Some(cfg) = &s.config else { return vec![] };
     let mut v: Vec<String> = match user_dir(s) {
@@ -623,7 +623,7 @@ pub fn list(s: &Session) -> Vec<TemplateInfo> {
 }
 
 /// A template's project, its name and its archive entries (embedded footage), by id or by
-/// `.ectemplate` file.
+/// `.free-effect-templatez` file.
 type Opened = (Project, String, Vec<(String, Vec<u8>)>);
 
 fn project_of(s: &Session, id: Option<&str>, path: Option<&str>) -> Result<Opened> {
@@ -865,7 +865,7 @@ fn save_as(s: &mut Session, p: &Value) -> Result<Value> {
         "format": TEMPLATE_FORMAT,
         "version": TEMPLATE_VERSION,
         "kind": "project",
-        "generator": format!("EffectCraft {}", env!("CARGO_PKG_VERSION")),
+        "generator": format!("Freehold Effect {}", env!("CARGO_PKG_VERSION")),
         "name": name,
         "description": str_p(p, "description").unwrap_or_default(),
         "category": str_p(p, "category").filter(|c| !c.is_empty()).unwrap_or("My Templates"),
@@ -897,7 +897,7 @@ fn save_as(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let t = s.time_of(cid);
     let mut entries: Vec<(String, Vec<u8>)> =
-        vec![("manifest.json".into(), serde_json::to_vec_pretty(&manifest).unwrap_or_default()), ("project.ecproj".into(), proj.to_json().into_bytes())];
+        vec![("manifest.json".into(), serde_json::to_vec_pretty(&manifest).unwrap_or_default()), ("project.free-effect".into(), proj.to_json().into_bytes())];
     entries.extend(media_entries);
     if let Ok((w, h, rgba)) = s.render_rgba8(cid, t, 320) {
         if let Ok(png) = crate::commands::comp_more::encode_png(&rgba, w, h) {
@@ -948,7 +948,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "New Project from Template",
             [],
             None,
-            "{id (templates.list) | path (.ectemplate), projectPath? (save the new project there; embedded footage goes to `<stem> Footage/` next to it), footageDir?} → an untitled copy (embedded footage extracted: `footage` lists the files)",
+            "{id (templates.list) | path (.free-effect-templatez), projectPath? (save the new project there; embedded footage goes to `<stem> Footage/` next to it), footageDir?} → an untitled copy (embedded footage extracted: `footage` lists the files)",
             always,
             create
         ),
@@ -1071,7 +1071,7 @@ mod tests {
         s.execute("templates.create", json!({"id": "kinetic-type"})).unwrap();
         s.execute("layer.newSolid", json!({"name": "Mine", "color": "#ff00ff"})).unwrap();
         let r = s.execute("templates.saveAs", json!({"name": "My Promo", "description": "Mine", "category": "Work"})).unwrap();
-        assert_eq!(r["id"], "user/My Promo.ectemplate");
+        assert_eq!(r["id"], "user/My Promo.free-effect-templatez");
         let l = list(&s);
         let mine = l.iter().find(|t| !t.builtin).unwrap();
         assert_eq!((mine.name.as_str(), mine.category.as_str(), mine.description.as_str()), ("My Promo", "Work", "Mine"));
@@ -1090,8 +1090,8 @@ mod tests {
         assert!(s.execute("templates.delete", json!({"id": "title-card"})).is_err());
         s.execute("templates.delete", json!({"id": mine.id})).unwrap();
         assert!(list(&s).iter().all(|t| t.builtin));
-        assert!(s.execute("templates.delete", json!({"id": "user/My Promo.ectemplate"})).is_err());
-        assert!(s.execute("templates.create", json!({"id": "user/../x.ectemplate"})).is_err());
+        assert!(s.execute("templates.delete", json!({"id": "user/My Promo.free-effect-templatez"})).is_err());
+        assert!(s.execute("templates.create", json!({"id": "user/../x.free-effect-templatez"})).is_err());
     }
 
     #[test]
@@ -1107,7 +1107,7 @@ mod tests {
         let mut s = Session { config: Some(Arc::new(DirConfig::new(&dir))), ..Default::default() };
         s.execute("templates.create", json!({"id": "lower-third"})).unwrap();
         s.execute("templates.saveAs", json!({"name": "On Disk"})).unwrap();
-        let f = dir.join(TEMPLATES_DIR).join("On Disk.ectemplate");
+        let f = dir.join(TEMPLATES_DIR).join("On Disk.free-effect-templatez");
         // A real template file: the Essential Graphics reader understands it too.
         let info = s.execute("essential.templateInfo", json!({"path": f.to_string_lossy()})).unwrap();
         assert_eq!((info["kind"].as_str(), info["name"].as_str()), (Some("project"), Some("On Disk")));
@@ -1187,7 +1187,7 @@ mod tests {
         assert!(warning.contains("1 footage item") && warning.contains("1 MB"), "{warning}");
         assert!(s.events.iter().any(|e| matches!(e, crate::Event::Toast { message, .. } if message.contains("embedding limit"))));
         // The archive holds the files under media/<item>/.
-        let bytes = read_user(&s, "With Footage.ectemplate").unwrap();
+        let bytes = read_user(&s, "With Footage.free-effect-templatez").unwrap();
         let entries = effectcraft_lottie::zip::read_stored(&bytes);
         let names: Vec<&str> = entries.iter().map(|(k, _)| k.as_str()).filter(|k| k.starts_with("media/")).collect();
         assert_eq!(names.len(), 4, "{names:?}");
@@ -1197,9 +1197,9 @@ mod tests {
         for f in &seq {
             std::fs::remove_file(f).unwrap();
         }
-        let proj_path = root.join("work").join("Promo.ecproj");
+        let proj_path = root.join("work").join("Promo.free-effect");
         std::fs::create_dir_all(proj_path.parent().unwrap()).unwrap();
-        let r = s.execute("templates.create", json!({"id": "user/With Footage.ectemplate", "projectPath": proj_path.to_string_lossy()})).unwrap();
+        let r = s.execute("templates.create", json!({"id": "user/With Footage.free-effect-templatez", "projectPath": proj_path.to_string_lossy()})).unwrap();
         assert_eq!(r["untitled"], false);
         assert_eq!(r["footage"].as_array().unwrap().len(), 4, "{r}");
         assert_eq!(s.path.as_deref(), Some(&*proj_path.to_string_lossy()));
@@ -1216,16 +1216,16 @@ mod tests {
         // Over the cap: still linked to the original file.
         assert_eq!(get("Big").1, big);
         // Without a project path: a fresh folder under the settings folder each time.
-        s.execute("templates.create", json!({"id": "user/With Footage.ectemplate"})).unwrap();
+        s.execute("templates.create", json!({"id": "user/With Footage.free-effect-templatez"})).unwrap();
         let base = root.join("config").join(FOOTAGE_DIR);
         assert!(base.join("With Footage").join("still.png").exists());
         assert!(s.path.is_none());
-        s.execute("templates.create", json!({"id": "user/With Footage.ectemplate"})).unwrap();
+        s.execute("templates.create", json!({"id": "user/With Footage.free-effect-templatez"})).unwrap();
         assert!(base.join("With Footage 2").join("still.png").exists());
         // Not embedding: no media entries.
         let r = s.execute("templates.saveAs", json!({"name": "Linked", "embedFootage": false})).unwrap();
         assert_eq!(r["embedded"], 0);
-        let entries = effectcraft_lottie::zip::read_stored(&read_user(&s, "Linked.ectemplate").unwrap());
+        let entries = effectcraft_lottie::zip::read_stored(&read_user(&s, "Linked.free-effect-templatez").unwrap());
         assert!(entries.iter().all(|(k, _)| !k.starts_with("media/")));
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -1272,19 +1272,19 @@ mod tests {
         s.execute("templates.create", json!({"id": "title-card"})).unwrap();
         add_footage(&mut s, "Clip", "/clip.png", vec![]);
         s.execute("templates.saveAs", json!({"name": "Web"})).unwrap();
-        s.execute("templates.create", json!({"id": "user/Web.ectemplate"})).unwrap();
+        s.execute("templates.create", json!({"id": "user/Web.free-effect-templatez"})).unwrap();
         let want = format!("/{FOOTAGE_DIR}/Web/clip.png");
         assert_eq!(mem.0.lock().unwrap().get(&want), Some(&vec![3; 64]));
         assert_eq!(*mem.1.lock().unwrap(), vec![want.clone()]);
         assert!(footage_paths(&s).iter().any(|f| f.1 == want));
-        s.execute("templates.create", json!({"id": "user/Web.ectemplate"})).unwrap();
+        s.execute("templates.create", json!({"id": "user/Web.free-effect-templatez"})).unwrap();
         assert!(mem.0.lock().unwrap().contains_key(&format!("/{FOOTAGE_DIR}/Web 2/clip.png")));
     }
 
     #[test]
     fn file_names_are_safe() {
-        assert_eq!(file_name_for("A/B: C"), "A_B_ C.ectemplate");
-        assert_eq!(file_name_for(""), "Template.ectemplate");
+        assert_eq!(file_name_for("A/B: C"), "A_B_ C.free-effect-templatez");
+        assert_eq!(file_name_for(""), "Template.free-effect-templatez");
         assert!(!file_name_for("...").starts_with('.'));
         assert!(check_name("../x").is_err());
     }

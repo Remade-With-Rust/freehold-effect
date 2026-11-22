@@ -13,7 +13,9 @@ pub(crate) fn color_space(name: &str) -> Option<ColorSpace> {
         "sRGB IEC61966-2.1" => Some(ColorSpace::Srgb),
         // The second name is the one After Effects shows for the profile EffectCraft's exporter
         // writes (its description tag) once it re-saves such a project.
-        "Rec.709 Gamma 2.4" | "Rec.709 Gamma 2.4 (EffectCraft)" => Some(ColorSpace::Rec709),
+        "Rec.709 Gamma 2.4" | "Rec.709 Gamma 2.4 (Freehold Effect)" => Some(ColorSpace::Rec709),
+        // Freehold: the name EffectCraft's exporter wrote, still recognised.
+        n if effectcraft_project::freehold::is_old_aep_profile(n) => Some(ColorSpace::Rec709),
         _ => None,
     }
 }
@@ -48,7 +50,7 @@ pub(crate) fn map(file: &AepFile<'_>, current: &ProjectSettings, col: &mut Colle
                 // sRGB stays unset, which is the same.
                 out.output_space = (cs != ColorSpace::Srgb).then_some(cs);
             }
-            None => col.lose(LossCategory::ProjectSettings, format!("working space '{name}' (no EffectCraft counterpart; the current one is kept)")),
+            None => col.lose(LossCategory::ProjectSettings, format!("working space '{name}' (no Freehold Effect counterpart; the current one is kept)")),
         },
         None => {}
     }
@@ -93,7 +95,17 @@ mod tests {
     #[test]
     fn rec709_under_both_names() {
         assert_eq!(color_space("Rec.709 Gamma 2.4"), Some(ColorSpace::Rec709));
-        assert_eq!(color_space("Rec.709 Gamma 2.4 (EffectCraft)"), Some(ColorSpace::Rec709));
+        assert_eq!(color_space("Rec.709 Gamma 2.4 (Freehold Effect)"), Some(ColorSpace::Rec709));
         assert_eq!(color_space("Rec.709 Gamma 2.4 (other)"), None);
+    }
+}
+
+#[cfg(test)]
+mod freehold_tests {
+    /// An AEP EffectCraft exported names its working profile after EffectCraft: still recognised.
+    #[test]
+    fn the_profile_effectcraft_named_is_still_rec709() {
+        assert_eq!(super::color_space("Rec.709 Gamma 2.4 (EffectCraft)"), Some(super::ColorSpace::Rec709));
+        assert_eq!(super::color_space("Rec.709 Gamma 2.4 (Freehold Effect)"), Some(super::ColorSpace::Rec709));
     }
 }

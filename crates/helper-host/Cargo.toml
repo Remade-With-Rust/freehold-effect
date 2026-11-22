@@ -11,6 +11,8 @@ workspace = true
 
 [dependencies]
 effectcraft-effects = { workspace = true }
+# Freehold: the switch that keeps helper programs off until turned on.
+effectcraft-project = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }

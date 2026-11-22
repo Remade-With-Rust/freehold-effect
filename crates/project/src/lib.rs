@@ -8,6 +8,7 @@
 
 pub mod build;
 pub mod essential;
+pub mod freehold;
 mod file_check;
 pub mod limits;
 pub mod props;

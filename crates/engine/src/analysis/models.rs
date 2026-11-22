@@ -7,7 +7,7 @@
 //! ([`Models::face`]).
 //!
 //! Weights are never bundled: the install stays small and nothing is fetched unless asked for.
-//! Downloads use the system's `curl` (shipped with Windows 10+, macOS and most Linux systems),
+//! Freehold downloads nothing (FH-21): every model is installed from a file (MATA delivers them).
 //! so no networking code is linked into EffectCraft; without it, the file can be downloaded in a
 //! browser and installed with Install from File. The browser build uses the built-in engines
 //! only, for now.
@@ -652,7 +652,7 @@ fn download(s: &mut Session, p: &Value, task: Task) -> Result<Value> {
     spawn(s.models.lane(task), k.label, format!("Downloading {} ({size})…", m.name), wait, None, m.id, move |_| {
         std::fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
         let tmp = dir.join(format!("{}.part", m.file_name));
-        let out = std::process::Command::new("curl")
+        let out = std::process::Command::new(crate::freehold_run::NO_DOWNLOADER)
             .args(["-fsSL", "--retry", "2", "--connect-timeout", "20", "-o"])
             .arg(&tmp)
             .arg(m.url)
@@ -715,7 +715,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Download Roto Brush Model",
             [],
             None,
-            "{id, wait?} — the official weights, verified (desktop; uses the system curl)",
+            "{id, wait?} — not in this build: models are installed from a file (Install from File)",
             always,
             |s, p| download(s, p, Task::Mask)
         ),
@@ -744,7 +744,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Download Face Tracking Model",
             [],
             None,
-            "{id, wait?} — the official model, verified (desktop; uses the system curl)",
+            "{id, wait?} — not in this build: models are installed from a file (Install from File)",
             always,
             |s, p| download(s, p, Task::Face)
         ),

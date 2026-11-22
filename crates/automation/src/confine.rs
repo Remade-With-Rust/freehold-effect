@@ -795,7 +795,7 @@ mod tests {
         }
         let c = Confinement::new(std::slice::from_ref(&read), std::slice::from_ref(&write)).unwrap();
         let p = |d: &std::path::Path, f: &str| d.join(f).to_string_lossy().into_owned();
-        let up = format!("{}/../elsewhere/t.ectemplate", read.display());
+        let up = format!("{}/../elsewhere/t.free-effect-templatez", read.display());
         for (id, key) in [
             ("essential.templateInfo", "path"),
             ("file.importProject", "path"),
@@ -806,13 +806,13 @@ mod tests {
             ("face.model.install", "path"),
             ("templates.create", "path"),
         ] {
-            for bad in ["t.ectemplate".to_string(), "../elsewhere/t.ectemplate".to_string(), up.clone(), p(&outside, "t.ectemplate")] {
+            for bad in ["t.free-effect-templatez".to_string(), "../elsewhere/t.free-effect-templatez".to_string(), up.clone(), p(&outside, "t.free-effect-templatez")] {
                 assert!(c.check_command(id, &serde_json::json!({key: bad})).is_err(), "{id} {key}={bad}");
             }
-            assert!(c.check_command(id, &serde_json::json!({key: p(&read, "t.ectemplate")})).is_ok(), "{id} in a read root");
+            assert!(c.check_command(id, &serde_json::json!({key: p(&read, "t.free-effect-templatez")})).is_ok(), "{id} in a read root");
         }
         // Batched too.
-        let steps = serde_json::json!({"steps": [{"command": "essential.templateInfo", "params": {"path": "t.ectemplate"}}]});
+        let steps = serde_json::json!({"steps": [{"command": "essential.templateInfo", "params": {"path": "t.free-effect-templatez"}}]});
         assert!(c.check_command("engine.batch", &steps).is_err());
         // Writes: into a write root only.
         for id in ["file.exportTimeline", "file.checkOutput"] {
@@ -821,9 +821,9 @@ mod tests {
             }
             assert!(c.check_command(id, &serde_json::json!({"path": p(&write, "cut.xml")})).is_ok());
         }
-        let create = |project: String| serde_json::json!({"path": p(&read, "t.ectemplate"), "projectPath": project});
-        assert!(c.check_command("templates.create", &create(p(&read, "new.ecproj"))).is_err(), "templates.create writes projectPath");
-        assert!(c.check_command("templates.create", &create(p(&write, "new.ecproj"))).is_ok());
+        let create = |project: String| serde_json::json!({"path": p(&read, "t.free-effect-templatez"), "projectPath": project});
+        assert!(c.check_command("templates.create", &create(p(&read, "new.free-effect"))).is_err(), "templates.create writes projectPath");
+        assert!(c.check_command("templates.create", &create(p(&write, "new.free-effect"))).is_ok());
         assert!(c.check_command("file.createProxy", &serde_json::json!({"output": "[compName]_proxy"})).is_ok(), "a template name");
         assert!(c.check_command("file.createProxy", &serde_json::json!({"output": p(&outside, "proxy.mov")})).is_err());
         let _ = std::fs::remove_dir_all(&base);
@@ -858,7 +858,7 @@ mod tests {
             std::fs::create_dir_all(d).unwrap();
         }
         let c = Confinement::new(std::slice::from_ref(&read), std::slice::from_ref(&write)).unwrap();
-        let info = read.join("t.ectemplate").to_string_lossy().into_owned();
+        let info = read.join("t.free-effect-templatez").to_string_lossy().into_owned();
         // Step 2's params are step 1's result, which can name any `path`.
         let steps = serde_json::json!({"steps": [
             {"command": "essential.templateInfo", "params": {"path": info}},
@@ -871,7 +871,7 @@ mod tests {
             assert!(c.check_command("engine.batch", &steps).is_err(), "{params}");
         }
         // Object params (or none) are checked as before.
-        let saved = write.join("p.ecproj").to_string_lossy().into_owned();
+        let saved = write.join("p.free-effect").to_string_lossy().into_owned();
         let steps = serde_json::json!({"steps": [{"command": "file.saveAs", "params": {"path": saved}}, {"command": "edit.undo"}]});
         assert!(c.check_command("engine.batch", &steps).is_ok());
         let _ = std::fs::remove_dir_all(&base);
