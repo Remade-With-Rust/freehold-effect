@@ -1,7 +1,7 @@
 //! Bezier shapes for shape layers, masks and text.
 //!
-//! Geometry is kept in [`kurbo::BezPath`]; anti-aliased coverage comes from tiny-skia's scanline
-//! rasteriser (BSD-3) and is converted to our `f32` [`Mask`]. Path operations (trim, round corners,
+//! Geometry is kept in [`kurbo::BezPath`]; anti-aliased coverage comes from rusty_raster's scanline
+//! rasteriser and is converted to our `f32` [`Mask`]. Path operations (trim, round corners,
 //! pucker & bloat, zig zag, twist, wiggle, offset, merge) live in [`ops`]; curve-preserving booleans
 //! (for Merge Paths) in [`boolean`] and curve offsetting in [`offset`].
 
@@ -263,8 +263,8 @@ pub fn polystar(spec: Polystar) -> BezPath {
     path
 }
 
-fn to_skia(path: &BezPath) -> Option<tiny_skia::Path> {
-    let mut pb = tiny_skia::PathBuilder::new();
+fn to_skia(path: &BezPath) -> Option<rusty_raster::Path> {
+    let mut pb = rusty_raster::PathBuilder::new();
     for el in path.elements() {
         match *el {
             PathEl::MoveTo(p) => pb.move_to(p.x as f32, p.y as f32),
@@ -277,24 +277,24 @@ fn to_skia(path: &BezPath) -> Option<tiny_skia::Path> {
     pb.finish()
 }
 
-fn from_skia(p: &tiny_skia::Path) -> BezPath {
+fn from_skia(p: &rusty_raster::Path) -> BezPath {
     let mut out = BezPath::new();
-    let pt = |p: tiny_skia::Point| Point::new(p.x as f64, p.y as f64);
+    let pt = |p: rusty_raster::Point| Point::new(p.x as f64, p.y as f64);
     for seg in p.segments() {
         match seg {
-            tiny_skia::PathSegment::MoveTo(a) => out.move_to(pt(a)),
-            tiny_skia::PathSegment::LineTo(a) => out.line_to(pt(a)),
-            tiny_skia::PathSegment::QuadTo(a, b) => out.quad_to(pt(a), pt(b)),
-            tiny_skia::PathSegment::CubicTo(a, b, c) => out.curve_to(pt(a), pt(b), pt(c)),
-            tiny_skia::PathSegment::Close => out.close_path(),
+            rusty_raster::PathSegment::MoveTo(a) => out.move_to(pt(a)),
+            rusty_raster::PathSegment::LineTo(a) => out.line_to(pt(a)),
+            rusty_raster::PathSegment::QuadTo(a, b) => out.quad_to(pt(a), pt(b)),
+            rusty_raster::PathSegment::CubicTo(a, b, c) => out.curve_to(pt(a), pt(b), pt(c)),
+            rusty_raster::PathSegment::Close => out.close_path(),
         }
     }
     out
 }
 
-fn skia_transform(m: &Mat3) -> tiny_skia::Transform {
+fn skia_transform(m: &Mat3) -> rusty_raster::Transform {
     let a = &m.0;
-    tiny_skia::Transform::from_row(a[0][0] as f32, a[1][0] as f32, a[0][1] as f32, a[1][1] as f32, a[0][2] as f32, a[1][2] as f32)
+    rusty_raster::Transform::from_row(a[0][0] as f32, a[1][0] as f32, a[0][1] as f32, a[1][1] as f32, a[0][2] as f32, a[1][2] as f32)
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -307,15 +307,15 @@ pub enum FillRule {
 /// Anti-aliased coverage of `paths` (in local space) transformed by `m` into a `w × h` mask.
 pub fn fill_coverage(paths: &[BezPath], m: &Mat3, w: u32, h: u32, rule: FillRule) -> Mask {
     let mut out = Mask::new(w, h, 0.0);
-    let Some(mut mask) = tiny_skia::Mask::new(w.max(1), h.max(1)) else { return out };
+    let Some(mut mask) = rusty_raster::Mask::new(w.max(1), h.max(1)) else { return out };
     let mut all = BezPath::new();
     for p in paths {
         all.extend(p.elements().iter().copied());
     }
     let Some(sp) = to_skia(&all) else { return out };
     let fr = match rule {
-        FillRule::NonZero => tiny_skia::FillRule::Winding,
-        FillRule::EvenOdd => tiny_skia::FillRule::EvenOdd,
+        FillRule::NonZero => rusty_raster::FillRule::Winding,
+        FillRule::EvenOdd => rusty_raster::FillRule::EvenOdd,
     };
     mask.fill_path(&sp, fr, true, skia_transform(m));
     for (o, &v) in out.data.iter_mut().zip(mask.data()) {
@@ -384,23 +384,23 @@ pub fn stroke_outline(paths: &[BezPath], style: &StrokeStyle, res_scale: f64) ->
         let arr: Vec<f32> = d.iter().map(|v| v.max(0.0) as f32).collect();
         if arr.len() >= 2 && arr.iter().any(|v| *v > 0.0) {
             let arr = if arr.len() % 2 == 1 { [arr.clone(), arr].concat() } else { arr };
-            if let Some(dash) = tiny_skia::StrokeDash::new(arr, *off as f32) {
+            if let Some(dash) = rusty_raster::StrokeDash::new(arr, *off as f32) {
                 sp = sp.dash(&dash, res_scale as f32)?;
             }
         }
     }
-    let st = tiny_skia::Stroke {
+    let st = rusty_raster::Stroke {
         width: style.width as f32,
         miter_limit: style.miter.max(1.0) as f32,
         line_cap: match style.cap {
-            Cap::Butt => tiny_skia::LineCap::Butt,
-            Cap::Round => tiny_skia::LineCap::Round,
-            Cap::Square => tiny_skia::LineCap::Square,
+            Cap::Butt => rusty_raster::LineCap::Butt,
+            Cap::Round => rusty_raster::LineCap::Round,
+            Cap::Square => rusty_raster::LineCap::Square,
         },
         line_join: match style.join {
-            Join::Miter => tiny_skia::LineJoin::Miter,
-            Join::Round => tiny_skia::LineJoin::Round,
-            Join::Bevel => tiny_skia::LineJoin::Bevel,
+            Join::Miter => rusty_raster::LineJoin::Miter,
+            Join::Round => rusty_raster::LineJoin::Round,
+            Join::Bevel => rusty_raster::LineJoin::Bevel,
         },
         dash: None,
     };
