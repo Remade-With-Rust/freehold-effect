@@ -289,13 +289,13 @@ fn render_queue_resolves_a_bare_project_filename_against_the_working_directory()
     item.output.output = "clip.mp4".into();
     item.output.format = OutputFormat::H264;
 
-    // `--project ./proj.ecproj`: the parent is `.`, so the output goes beside the project.
-    s.path = Some("./proj.ecproj".into());
+    // `--project ./proj.free-effect`: the parent is `.`, so the output goes beside the project.
+    s.path = Some("./proj.free-effect".into());
     let dotted = s.resolve_output(&item).unwrap();
 
-    // `--project proj.ecproj`: the parent is the empty path, which must mean the same folder
+    // `--project proj.free-effect`: the parent is the empty path, which must mean the same folder
     // rather than the unsaved-project default (#1427).
-    s.path = Some("proj.ecproj".into());
+    s.path = Some("proj.free-effect".into());
     let bare = s.resolve_output(&item).unwrap();
 
     assert_eq!(PathBuf::from(&bare), PathBuf::from(&dotted), "a bare filename resolved to {bare} instead of {dotted}");
@@ -433,7 +433,7 @@ fn recent_footage_and_presets_are_remembered() {
     s.execute("file.clearRecentFootage", json!({})).unwrap();
     assert_eq!(crate::menus::dynamic(&s, "recentFootage", &Default::default()), (vec![], Some("No Recent Footage")));
     // Presets.
-    let path = tmp("fade.ecpreset");
+    let path = tmp("fade.free-effect-preset");
     s.execute("prop.select", json!({"layer": a, "path": "transform/opacity"})).unwrap();
     s.execute("anim.savePreset", json!({"path": path})).unwrap();
     s.execute("anim.applyPreset", json!({"path": path, "layers": [a]})).unwrap();
@@ -456,10 +456,10 @@ fn recent_footage_and_presets_are_remembered() {
 fn save_a_copy_as_xml_opens_again() {
     let mut s = session();
     solid(&mut s, "#ff0000");
-    let path = tmp("copy.ecprojx");
+    let path = tmp("copy.free-effect-xml");
     s.execute("file.saveCopyAsXml", json!({"path": path.to_string_lossy()})).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
-    assert!(text.starts_with("<?xml") && text.contains("<EffectCraftProject"));
+    assert!(text.starts_with("<?xml") && text.contains("<FreeholdEffectProject"));
     let before = s.project.to_json();
     let mut t = Session::default();
     t.execute("file.open", json!({"path": path.to_string_lossy()})).unwrap();
@@ -705,14 +705,14 @@ fn rpf_camera_import_reads_json_and_csv_camera_data() {
 #[test]
 fn dynamic_menus_and_window_viewer_labels() {
     let mut s = session();
-    s.prefs.push_recent("/p/One.ecproj");
+    s.prefs.push_recent("/p/One.free-effect");
     let (e, _) = crate::menus::dynamic(&s, "recentProjects", &Default::default());
-    assert_eq!((e[0].label.as_str(), e[0].command.as_str()), ("One.ecproj", "file.openRecent"));
+    assert_eq!((e[0].label.as_str(), e[0].command.as_str()), ("One.free-effect", "file.openRecent"));
     // Two projects with the same file name show their paths.
-    s.prefs.push_recent("/q/One.ecproj");
-    s.prefs.push_recent("/p/Two.ecproj");
+    s.prefs.push_recent("/q/One.free-effect");
+    s.prefs.push_recent("/p/Two.free-effect");
     let (e, _) = crate::menus::dynamic(&s, "recentProjects", &Default::default());
-    assert_eq!(e.iter().map(|e| e.label.as_str()).collect::<Vec<_>>(), ["Two.ecproj", "/q/One.ecproj", "/p/One.ecproj"]);
+    assert_eq!(e.iter().map(|e| e.label.as_str()).collect::<Vec<_>>(), ["Two.free-effect", "/q/One.free-effect", "/p/One.free-effect"]);
     assert_eq!(crate::menus::dynamic(&s, "history", &Default::default()).0.len(), s.history.undo.len());
     let a = solid(&mut s, "#ff0000");
     s.state.selected_layers = vec![LayerId(a)];

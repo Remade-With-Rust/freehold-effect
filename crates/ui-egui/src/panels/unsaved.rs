@@ -76,20 +76,20 @@ pub fn quit_on_close(ctx: &egui::Context) -> bool {
     craft_quit::on_close_request(ctx)
 }
 
-/// The project's display name: its file name, or `Untitled Project.ecproj`.
+/// The project's display name: its file name, or `Untitled Project.free-effect`.
 pub fn project_name(app: &EffectcraftApp) -> String {
     app.session
         .path
         .as_deref()
         .and_then(|p| std::path::Path::new(p).file_name())
         .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "Untitled Project.ecproj".into())
+        .unwrap_or_else(|| "Untitled Project.free-effect".into())
 }
 
 /// The window title: the project's path (or name) and `*` while it has unsaved changes.
 pub fn window_title(app: &EffectcraftApp) -> String {
     let doc = app.session.path.clone().unwrap_or_else(|| project_name(app));
-    format!("EffectCraft - {doc}{}", if app.session.is_dirty() { " *" } else { "" })
+    format!("Freehold Effect - {doc}{}", if app.session.is_dirty() { " *" } else { "" })
 }
 
 /// Whether the prompt is Revert Project (Revert / Cancel) instead of Unsaved Changes.
@@ -272,7 +272,7 @@ mod tests {
         crate::menus::invoke(&mut app, &ctx, "file.newProject", json!({})).unwrap();
         assert!(app.dialog.is_none());
         modified(&mut app);
-        assert!(window_title(&app).ends_with("Untitled Project.ecproj *"), "{}", window_title(&app));
+        assert!(window_title(&app).ends_with("Untitled Project.free-effect *"), "{}", window_title(&app));
         let r = crate::menus::invoke(&mut app, &ctx, "file.newProject", json!({})).unwrap();
         assert_eq!(r, json!({"dialog": "unsavedChanges"}));
         assert_eq!(app.dialog, Some(Dialog::UnsavedChanges));
@@ -310,7 +310,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("ec-unsaved-key-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         modified(&mut app);
-        app.session.execute("file.saveAs", json!({"path": dir.join("Kept.ecproj").to_string_lossy()})).unwrap();
+        app.session.execute("file.saveAs", json!({"path": dir.join("Kept.free-effect").to_string_lossy()})).unwrap();
         app.session.execute("layer.newNull", json!({})).unwrap();
         crate::menus::invoke(&mut app, &ctx, "file.revert", json!({})).unwrap();
         press(&mut app, &ctx);
@@ -325,7 +325,7 @@ mod tests {
         let (mut app, ctx) = app();
         let dir = std::env::temp_dir().join(format!("ec-unsaved-enter-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("Kept.ecproj");
+        let path = dir.join("Kept.free-effect");
         modified(&mut app);
         app.session.execute("file.saveAs", json!({"path": path.to_string_lossy()})).unwrap();
         // The Revert prompt discards work: Enter leaves it open.
@@ -354,11 +354,11 @@ mod tests {
         let (mut app, ctx) = app();
         let dir = std::env::temp_dir().join(format!("ec-unsaved-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("Kept.ecproj");
+        let path = dir.join("Kept.free-effect");
         modified(&mut app);
         app.session.execute("file.saveAs", json!({"path": path.to_string_lossy()})).unwrap();
         assert!(!app.session.is_dirty());
-        assert!(window_title(&app).ends_with("Kept.ecproj"), "{}", window_title(&app));
+        assert!(window_title(&app).ends_with("Kept.free-effect"), "{}", window_title(&app));
         // Revert: Revert / Cancel.
         app.session.execute("layer.newNull", json!({})).unwrap();
         crate::menus::invoke(&mut app, &ctx, "file.revert", json!({})).unwrap();

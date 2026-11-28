@@ -186,10 +186,10 @@ impl Server<'_> {
     fn ask(&mut self, q: &Reply) -> Result<Request, String> {
         self.send(q)?;
         loop {
-            let req = self.next_request()?.ok_or("EffectCraft closed the pipe")?;
+            let req = self.next_request()?.ok_or("Freehold Effect closed the pipe")?;
             match req {
                 Request::Image { .. } | Request::Params { .. } => return Ok(req),
-                Request::Shutdown => return Err("EffectCraft asked the helper to shut down".into()),
+                Request::Shutdown => return Err("Freehold Effect asked the helper to shut down".into()),
                 other => self.handle(other)?,
             }
         }

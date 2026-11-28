@@ -77,7 +77,7 @@ fn mime(name: &str) -> &'static str {
         "mp4" => "video/mp4",
         "mov" => "video/quicktime",
         "zip" => "application/zip",
-        "ecproj" => "application/json",
+        "free-effect" => "application/json",
         _ => "application/octet-stream",
     }
 }

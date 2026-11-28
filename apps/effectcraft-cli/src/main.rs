@@ -21,21 +21,21 @@
 //!     (a relative --out is relative to the working directory; --queue outputs follow the project's own settings)
 //!     [--progress]  report progress on stderr when it is not a terminal, up to four lines a second:
 //!     `progress <frames done> <frames total> <seconds elapsed> <seconds left, or - when unknown>`
-//! effectcraft-cli render --template T.ectemplate [--values V.json] --out FILE
-//! effectcraft-cli render-frame --template T.ectemplate [--values V.json] [--time S] [--out F.png]
-//! effectcraft-cli render F.ecproj --queue                    render the project's Render Queue
+//! effectcraft-cli render --template T.free-effect-templatez [--values V.json] --out FILE
+//! effectcraft-cli render-frame --template T.free-effect-templatez [--values V.json] [--time S] [--out F.png]
+//! effectcraft-cli render F.free-effect --queue                    render the project's Render Queue
 //! effectcraft-cli bench [--comp C] [--time S] [--scale K] [--n N] [--play N] [--gpu [--adv3d]]   render timings
 //!     (--gpu: CPU vs GPU ms/frame for every comp at Full and Half)
 //! effectcraft-cli bench --ops [--small] [--layers N] [--comps N] [--footage N]   everyday-operation timings
 //!     on a large generated project (open, save, auto-save, undo/redo, timeline, Project panel)
 //! effectcraft-cli bench --roto [--frames N] [--sam2 model.safetensors] [--mobilesam mobile_sam.pt] [--fixes] [--clip FRAMES --truth MASKS] [--json]   Roto Brush trackers on synthetic clips with known mattes
 //!     (classical engine, MobileSAM and SAM 2.1 (any installed size) when installed; IoU, flicker, re-appearance, seconds per frame)
-//! effectcraft-cli script FILE.jsx [F.ecproj] | --eval CODE    run an After Effects-style script
+//! effectcraft-cli script FILE.jsx [F.free-effect] | --eval CODE    run an After Effects-style script
 //! effectcraft-cli replay SCRIPT.jsonl [--keep-going]        replay a repro script (docs/agents.md)
 //! effectcraft-cli mcp [--autosave | --bridge PORT]            MCP server on stdio
 //!
-//! Project:  --project F.ecproj (or a positional *.ecproj) | --demo | --empty   (default: demo; mcp: empty)
-//! Saving:   --save (back to --project) | --save-as F.ecproj
+//! Project:  --project F.free-effect (or a positional *.free-effect) | --demo | --empty   (default: demo; mcp: empty)
+//! Saving:   --save (back to --project) | --save-as F.free-effect
 //! GPU:      --gpu renders on the GPU compositor (GPU Acceleration) when an adapter exists;
 //!           the default is the CPU (Software Rendering)
 //! Bridge:   --bridge PORT drives a running `effectcraft --control PORT` instead of a headless session
@@ -93,7 +93,7 @@ fn write_line(text: std::fmt::Arguments) {
     if let Err(e) = r {
         let _ = STDOUT_FAILED.set(e.kind());
         if e.kind() != std::io::ErrorKind::BrokenPipe {
-            note!("effectcraft-cli: cannot write to stdout: {e}");
+            note!("freehold-effect-cli: cannot write to stdout: {e}");
         }
     }
 }
@@ -103,7 +103,7 @@ fn stdout_broken() -> bool {
     STDOUT_FAILED.get().is_some_and(|k| *k != std::io::ErrorKind::BrokenPipe)
 }
 
-const USAGE: &str = "usage: effectcraft-cli <info|commands|exec|run|props|get|set|render-frame|render|script|replay|mcp> [args] [--json]
+const USAGE: &str = "usage: freehold-effect-cli <info|commands|exec|run|props|get|set|render-frame|render|script|replay|mcp> [args] [--json]
   info                                     project + engine summary
   commands [--filter TEXT] [--enabled]     list engine commands
   exec <command-id> [--params JSON]        run one engine command (exec --list: list them, as `commands`)
@@ -131,7 +131,7 @@ const USAGE: &str = "usage: effectcraft-cli <info|commands|exec|run|props|get|se
                                            a relative --out is relative to the working directory
                                            --progress: progress lines on stderr when it is not a terminal
                                            (progress <frames done> <total> <seconds elapsed> <seconds left|->)
-  render/render-frame --template T.ectemplate [--values V.json]   render one template instance
+  render/render-frame --template T.free-effect-templatez [--values V.json]   render one template instance
   bench [--comp C] [--time S] [--scale K] [--n N] [--play N] [--gpu [--adv3d]]   per-layer/effect render timings;
                                            --play N renders N consecutive frames with/without the layer cache;
                                            --gpu compares CPU and GPU ms/frame for every comp at Full and Half
@@ -141,7 +141,7 @@ const USAGE: &str = "usage: effectcraft-cli <info|commands|exec|run|props|get|se
   bench --roto [--frames N] [--sam2 FILE] [--mobilesam FILE] [--fixes] [--clip FRAMES_DIR --truth MASKS_DIR] [--json]
                                            Roto Brush trackers on synthetic clips with known mattes: movement,
                                            lighting change, occlusion, leaving and re-entering the frame
-  script FILE.jsx [F.ecproj] | --eval CODE run JavaScript with the After Effects-style object model
+  script FILE.jsx [F.free-effect] | --eval CODE run JavaScript with the After Effects-style object model
                                            (app.project, comps, layers, properties…); prints writeLn
                                            output and the result; errors exit 1 with file:line:col
   replay SCRIPT.jsonl [--keep-going]       replay a repro script headless (journal.export, crash repros):
@@ -151,7 +151,8 @@ const USAGE: &str = "usage: effectcraft-cli <info|commands|exec|run|props|get|se
       [--automation-read-root DIR] [--automation-write-root DIR]
                                            confine the agent's file access: reads under a read or write root,
                                            writes under a write root (each repeatable); scripts are refused
-options: --project F.ecproj | --demo | --empty   --save | --save-as F   --bridge PORT   --json   --gpu
+options: --project F.free-effect | --demo | --empty   --save | --save-as F   --bridge PORT   --json   --gpu
+         --allow-expressions | --allow-plugins | --allow-startup-scripts   turn on for this run (off by default)
 <comp>: id or name, '-' = active comp; <layer>: id, '#n' or name; <value>: JSON or bare string";
 
 /// Options that take a value.
@@ -238,7 +239,7 @@ const FLAGS: &[&str] = &[
 struct Args {
     pos: Vec<String>,
     opts: Vec<(String, Option<String>)>,
-    /// `--project F` or a positional `*.ecproj`.
+    /// `--project F` or a positional `*.free-effect`.
     project: Option<String>,
 }
 
@@ -267,7 +268,7 @@ impl Args {
             }
         }
         // Before anything runs: a misspelt option must not run the command with defaults, or
-        // leave its value behind as a positional (`--saveas x.ecproj` opening x.ecproj).
+        // leave its value behind as a positional (`--saveas x.free-effect` opening x.free-effect).
         if !unknown.is_empty() {
             let s = if unknown.len() == 1 { "" } else { "s" };
             return Err(format!("unknown option{s} {}", unknown.join(", ")));
@@ -275,7 +276,7 @@ impl Args {
         let mut a = Args { pos, opts, project: None };
         a.project = match a.opt("--project") {
             Some(p) => Some(p.to_string()),
-            None => a.pos.iter().position(|x| x.ends_with(".ecproj")).map(|i| a.pos.remove(i)),
+            None => a.pos.iter().position(|x| effectcraft_engine::project::freehold::is_project_name(x)).map(|i| a.pos.remove(i)),
         };
         Ok(a)
     }
@@ -322,8 +323,13 @@ fn main() {
         Ok(raw) => raw,
         Err(e) => fail_usage(&e),
     };
+    // Freehold (FH-21): expressions, plug-ins and startup scripts off unless this run's flags turn
+    // them on (--allow-expressions, --allow-plugins, --allow-startup-scripts).
+    let mut raw = raw;
+    effectcraft_engine::project::freehold::run::start_with_everything_off();
+    effectcraft_engine::project::freehold::run::take_flags(&mut raw);
     if matches!(raw.first().map(String::as_str), Some("--version" | "-V" | "version")) {
-        say!("effectcraft-cli {}", env!("CARGO_PKG_VERSION"));
+        say!("freehold-effect-cli {}", env!("CARGO_PKG_VERSION"));
         return;
     }
     if raw.is_empty() || raw.iter().any(|a| a == "-h" || a == "--help") {
@@ -347,14 +353,14 @@ fn main() {
             if json_out {
                 say!("{}", json!({"error": e}));
             }
-            note!("effectcraft-cli {cmd}: {e}");
+            note!("freehold-effect-cli {cmd}: {e}");
             std::process::exit(1);
         }
     }
 }
 
 fn fail_usage(e: &str) -> ! {
-    note!("effectcraft-cli: {e}\n{USAGE}");
+    note!("freehold-effect-cli: {e}\n{USAGE}");
     std::process::exit(2)
 }
 
@@ -609,7 +615,7 @@ fn replay_cmd(args: &Args, json_out: bool) -> Result<(), Failure> {
         if report.skipped > 0 { format!(" ({} later steps not run)", report.skipped) } else { String::new() }
     );
     if json_out {
-        note!("effectcraft-cli replay: {msg}");
+        note!("freehold-effect-cli replay: {msg}");
         std::process::exit(1);
     }
     Err(Failure::Error(msg))
@@ -648,7 +654,7 @@ fn run(cmd: &str, args: &Args, json_out: bool) -> Result<(), Failure> {
                 emit(&info, true);
             } else {
                 say!(
-                    "EffectCraft {} ({}), {} commands, {} effects",
+                    "Freehold Effect {} ({}), {} commands, {} effects",
                     info["version"].as_str().unwrap_or(""),
                     info["mode"].as_str().unwrap_or(""),
                     info["commands"],
@@ -825,6 +831,8 @@ fn run(cmd: &str, args: &Args, json_out: bool) -> Result<(), Failure> {
             }
         }
         "mcp" => {
+            // Freehold: MCP is an agent channel; it never reads or writes this PC's link cache
+            effectcraft_engine::freehold_paths::set_agent_process(true);
             if args.flag("--autosave") && args.opt("--bridge").is_some() {
                 return usage_err("--autosave is for headless MCP; the bridged app owns its auto-saves");
             }
@@ -1233,7 +1241,7 @@ fn bench_ops(args: &Args) -> Result<(), Failure> {
     let host_ms = t0.elapsed().as_secs_f64() * 1000.0;
     let (mut m, _) = perf::ops_bench(&spec, &dir, &effectcraft_host::session);
     m.insert(0, perf::Measure { name: "hostSession", ms: host_ms, note: "a fully wired session (media, expressions, scripting, export)".into() });
-    let path = dir.join("bench-large.ecproj").to_string_lossy().to_string();
+    let path = dir.join("bench-large.free-effect").to_string_lossy().to_string();
     m.extend(effectcraft_ui_egui::bench::ui_ops(|| {
         let mut s = effectcraft_host::session();
         if let Err(e) = s.execute("file.open", json!({"path": path})) {
@@ -1465,7 +1473,7 @@ fn adv3d_bench_comp(p: &mut effectcraft_engine::project::Project) -> Option<Item
     }
     add(p, &comp, LayerSource::Text, &|l| {
         l.switches.three_d = true;
-        let doc = TextDoc { text: "EffectCraft".into(), size: 180.0, fill: [0.95, 0.75, 0.2, 1.0], apply_fill: true, ..Default::default() };
+        let doc = TextDoc { text: "Freehold Effect".into(), size: 180.0, fill: [0.95, 0.75, 0.2, 1.0], apply_fill: true, ..Default::default() };
         set(l, "text/sourceText", Value::Text(Box::new(doc)));
         let mut next = 900_000u64;
         l.props.children.push(build::extrusion_geometry_options(&mut Ids(&mut next)).into());
@@ -1647,11 +1655,11 @@ mod tests {
     #[test]
     fn unknown_options_are_refused() {
         let err = |args: &[&str]| parse(args).err().unwrap();
-        assert_eq!(err(&["exec", "comp.new", "--bogus", "--empty", "--saveas", "z.ecproj"]), "unknown options `--bogus`, `--saveas`");
+        assert_eq!(err(&["exec", "comp.new", "--bogus", "--empty", "--saveas", "z.free-effect"]), "unknown options `--bogus`, `--saveas`");
         assert_eq!(err(&["render", "--bogus=1"]), "unknown option `--bogus`");
         assert_eq!(err(&["info", "--json=yes"]), "--json takes no value");
-        let a = parse(&["render", "t.ecproj", "--comp=Main", "--work-area", "--out", "x.mp4", "--json"]).unwrap();
-        assert_eq!((a.project.as_deref(), a.opt("--comp"), a.opt("--out")), (Some("t.ecproj"), Some("Main"), Some("x.mp4")));
+        let a = parse(&["render", "t.free-effect", "--comp=Main", "--work-area", "--out", "x.mp4", "--json"]).unwrap();
+        assert_eq!((a.project.as_deref(), a.opt("--comp"), a.opt("--out")), (Some("t.free-effect"), Some("Main"), Some("x.mp4")));
         assert!(a.flag("--work-area") && a.flag("--json"));
     }
 

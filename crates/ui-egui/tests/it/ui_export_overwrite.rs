@@ -19,7 +19,7 @@ struct Rig {
 }
 
 impl Rig {
-    /// A project saved as `Project.ecproj` in a fresh folder, reading `clip.png` beside it.
+    /// A project saved as `Project.free-effect` in a fresh folder, reading `clip.png` beside it.
     fn new(name: &str) -> Rig {
         let dir = std::env::temp_dir().join("effectcraft-ui-export-overwrite").join(format!("{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -27,7 +27,7 @@ impl Rig {
         std::fs::write(dir.join("clip.png"), SOURCE).unwrap();
         let mut s = Session::default();
         s.execute("comp.new", json!({"name": "Main", "width": 16, "height": 16, "frameRate": 10, "duration": 0.5})).unwrap();
-        s.execute("file.saveAs", json!({"path": dir.join("Project.ecproj").to_string_lossy()})).unwrap();
+        s.execute("file.saveAs", json!({"path": dir.join("Project.free-effect").to_string_lossy()})).unwrap();
         let clip = Footage {
             path: dir.join("clip.png").to_string_lossy().into_owned(),
             kind: FootageKind::Still,
@@ -77,14 +77,14 @@ impl Drop for Rig {
 #[test]
 fn render_frame_never_writes_over_a_file_the_project_reads() {
     let mut r = Rig::new("render-frame");
-    let project = r.read("Project.ecproj");
-    for (file, what) in [("clip.png", "footage"), ("Project.ecproj", "project")] {
+    let project = r.read("Project.free-effect");
+    for (file, what) in [("clip.png", "footage"), ("Project.free-effect", "project")] {
         let v = r.reply("render.frame", json!({"path": r.text(file)}));
         let error = v["error"].as_str().unwrap_or_default();
         assert!(v["ok"] == false && error.contains(file) && error.contains(what), "{file}: {v}");
     }
     assert_eq!(r.read("clip.png"), SOURCE, "the footage is as it was");
-    assert_eq!(r.read("Project.ecproj"), project, "the project file is as it was");
+    assert_eq!(r.read("Project.free-effect"), project, "the project file is as it was");
     // Anywhere else it writes the PNG.
     let v = r.reply("render.frame", json!({"path": r.text("frame.png")}));
     assert_eq!(v["ok"], true, "{v}");
@@ -97,14 +97,14 @@ fn render_frame_never_writes_over_a_file_the_project_reads() {
 #[test]
 fn screenshot_never_writes_over_a_file_the_project_reads() {
     let mut r = Rig::new("screenshot");
-    let project = r.read("Project.ecproj");
-    for (file, what) in [("clip.png", "footage"), ("Project.ecproj", "project")] {
+    let project = r.read("Project.free-effect");
+    for (file, what) in [("clip.png", "footage"), ("Project.free-effect", "project")] {
         let Outcome::Done(v) = r.send("ui.screenshot", json!({"path": r.text(file)})) else { panic!("{file}: the screenshot was taken for it") };
         let error = v["error"].as_str().unwrap_or_default();
         assert!(v["ok"] == false && error.contains(file) && error.contains(what), "{file}: {v}");
     }
     assert_eq!(r.read("clip.png"), SOURCE, "the footage is as it was");
-    assert_eq!(r.read("Project.ecproj"), project, "the project file is as it was");
+    assert_eq!(r.read("Project.free-effect"), project, "the project file is as it was");
     // Anywhere else it is taken (the frame that carries it comes later).
     assert!(matches!(r.send("ui.screenshot", json!({"path": r.text("shot.png")})), Outcome::Screenshot { .. }));
 }

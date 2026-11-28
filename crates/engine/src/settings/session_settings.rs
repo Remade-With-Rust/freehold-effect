@@ -20,6 +20,7 @@ impl Session {
             }
         }
         crate::commands::scripts::load_script_settings(self);
+        crate::freehold_run::reflect(&mut self.prefs);
         self.prefs_changed();
         self.shortcuts_changed();
     }
@@ -279,7 +280,7 @@ impl Session {
             let job = plan.clone();
             let pending =
                 autosave::PendingWrite::spawn(plan.path.clone(), plan.slot, self.revision, self.path.clone(), self.script_ui.project_epoch, move || {
-                    let json = project.to_json_compact();
+                    let json = crate::freehold_paths::autosave_json(&project, &job.path, root.as_deref());
                     match &config {
                         Some(c) => job.write(c.files(), json.as_bytes()),
                         None => job.write(&crate::config::StdFiles, json.as_bytes()),
@@ -288,7 +289,7 @@ impl Session {
                 .map_err(fail)?;
             self.autosave.pending = Some(pending);
         } else {
-            let json = self.project.to_json_compact();
+            let json = crate::freehold_paths::autosave_json(&self.project, &plan.path, root.as_deref());
             plan.write(self.file_ops(), json.as_bytes()).map_err(fail)?;
             self.commit_autosave(path.clone(), plan.slot, self.revision);
         }

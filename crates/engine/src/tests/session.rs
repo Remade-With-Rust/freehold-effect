@@ -479,7 +479,7 @@ fn save_and_open_roundtrip() {
     let mut s = demo();
     let dir = std::env::temp_dir().join(format!("ec-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("demo.ecproj").to_string_lossy().to_string();
+    let path = dir.join("demo.free-effect").to_string_lossy().to_string();
     s.execute("file.saveAs", json!({"path": path})).unwrap();
     let before = s.project.clone();
     let mut s2 = Session::default();
@@ -491,22 +491,22 @@ fn save_and_open_roundtrip() {
 #[test]
 fn help_links_emit_urls() {
     let mut s = Session::default();
-    let r = s.execute("help.discord", json!({})).unwrap();
-    assert_eq!(r["url"], "https://discord.gg/artcraft");
-    assert!(s.drain_events().iter().any(|e| matches!(e, crate::Event::OpenUrl(u) if u.contains("discord"))));
-    assert_eq!(s.execute("help.github", json!({})).unwrap()["url"], "https://github.com/storytold/effectcraft");
+    let r = s.execute("help.reportIssue", json!({})).unwrap();
+    assert_eq!(r["url"], "https://mata.network/help");
+    assert!(s.execute("help.discord", json!({})).is_err(), "Freehold has no community link");
+    assert!(s.drain_events().iter().any(|e| matches!(e, crate::Event::OpenUrl(u) if u == "https://mata.network/help")));
+    assert_eq!(s.execute("help.github", json!({})).unwrap()["url"], "https://mata.network/help");
 }
 
-/// Every Help ▸ documentation page opens a file that is in the repository (#2696: Expression Reference opened a 404).
+/// Every Help ▸ documentation page opens MATA's help in Freehold (upstream: a file in its repository, #2696).
 #[test]
 fn help_docs_pages_exist_in_the_repository() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    // (Freehold: no repository path to check)
     for page in [None, Some("help"), Some("scripting"), Some("expressions"), Some("effects"), Some("agents")] {
         let mut s = Session::default();
         let params = page.map_or_else(|| json!({}), |p| json!({"page": p}));
         let url = s.execute("help.docs", params).unwrap()["url"].as_str().unwrap().to_owned();
-        let path = url.strip_prefix("https://github.com/storytold/effectcraft/blob/main/").unwrap_or_else(|| panic!("{page:?}: {url}"));
-        assert!(root.join(path).is_file(), "{page:?} opens {url}, which is not in the repository");
+        assert_eq!(url, "https://mata.network/help", "{page:?}");
     }
 }
 
@@ -763,7 +763,7 @@ fn reopening_a_project_restores_its_active_comp() {
     use effectcraft_project::ItemId;
     let dir = std::env::temp_dir().join(format!("ec-test-748-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("view.ecproj").to_string_lossy().to_string();
+    let path = dir.join("view.free-effect").to_string_lossy().to_string();
     let mut s = Session::default();
     let a = s.execute("comp.new", json!({"name": "CompA"})).unwrap()["comp"].as_u64().unwrap();
     let b = s.execute("comp.new", json!({"name": "CompB"})).unwrap()["comp"].as_u64().unwrap();
@@ -801,7 +801,7 @@ fn reopening_a_project_restores_its_active_comp() {
     assert_eq!((s5.state.active_comp, s5.state.open_comps.clone()), (Some(ItemId(a)), vec![ItemId(a)]));
 
     // XML copies carry it too.
-    let xml = dir.join("view.ecprojx").to_string_lossy().to_string();
+    let xml = dir.join("view.free-effect-xml").to_string_lossy().to_string();
     s.execute("file.saveAs", json!({"path": xml})).unwrap();
     let mut s6 = Session::default();
     s6.execute("file.open", json!({"path": xml})).unwrap();
@@ -823,7 +823,7 @@ fn reopening_a_project_restores_layer_times_and_current_time() {
     use effectcraft_time::{FrameRate, Tick};
     let dir = std::env::temp_dir().join(format!("ec-test-1714-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("times.ecproj").to_string_lossy().to_string();
+    let path = dir.join("times.free-effect").to_string_lossy().to_string();
     let mut s = Session::default();
     s.execute("comp.new", json!({"name": "C", "width": 108, "height": 192, "duration": 60})).unwrap();
     s.execute("layer.newSolid", json!({"name": "crown"})).unwrap();

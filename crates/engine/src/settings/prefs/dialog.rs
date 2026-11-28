@@ -100,7 +100,7 @@ pub fn pages() -> Vec<Page> {
                 s("general.expressionPickWhipCompact", "Expression Pick Whip Writes Compact English", B, true),
                 s("general.createSplitLayersAbove", "Create Split Layers Above Original Layer", B, true),
                 s("general.useSystemColorPicker", "Use System Color Picker", B, false),
-                Note("EffectCraft always uses its own colour picker (the same on every platform and the web)."),
+                Note("Freehold Effect always uses its own colour picker (the same on every platform and the web)."),
             ],
         },
         Page {
@@ -112,7 +112,7 @@ pub fn pages() -> Vec<Page> {
                 s("startup.offerCrashRecovery", "Offer to Open the Latest Auto-Save After a Crash", B, true),
                 s("startup.windowGraphics", "Window Graphics", Kind::Choice(WINDOW_GRAPHICS), true),
                 Note(
-                    "Window Graphics applies from the next launch. When the graphics driver stops EffectCraft as its window opens, the next launch switches to OpenGL.",
+                    "Window Graphics applies from the next launch. When the graphics driver stops Freehold Effect as its window opens, the next launch switches to OpenGL.",
                 ),
                 Section("Repair"),
                 Button { label: "Reset Settings", command: "prefs.reset", params: "{}" },
@@ -130,7 +130,7 @@ pub fn pages() -> Vec<Page> {
                 Section("Project Files"),
                 s("project.compactProjectFiles", "Save Compact Project Files", B, true),
                 Note(
-                    "Saves .ecproj files as compact JSON on one line: smaller and faster to save and open, but hard to read or diff in version control. Off, they are indented, one value per line.",
+                    "Saves .free-effect files as compact JSON on one line: smaller and faster to save and open, but hard to read or diff in version control. Off, they are indented, one value per line.",
                 ),
                 Section("Auto-Save"),
                 s("autoSave.enabled", "Automatically Save Projects", B, true),
@@ -344,6 +344,11 @@ pub fn pages() -> Vec<Page> {
                 s("scripting.allowScriptsWriteFiles", "Allow Scripts to Write Files and Access Network", B, true),
                 s("scripting.warnExecutingFiles", "Warn User When Executing Files", B, true),
                 s("scripting.enableJsDebugger", "Enable JavaScript Debugger", B, false),
+                Section("What Runs on Its Own"),
+                s("scripting.runExpressions", "Run expressions in projects", B, true),
+                s("scripting.loadPlugins", "Load effect plug-ins and effect helpers", B, true),
+                s("scripting.runStartupScripts", "Run startup scripts and reopen script panels at start", B, true),
+                Note("Off until you turn them on: a project or a plug-in folder can hold code. Plug-ins and startup scripts take effect at the next start."),
                 Section("Expressions Editor"),
                 s("scripting.editorFontSize", "Font Size", Kind::Int(8, 40, "pt"), true),
                 s("scripting.syntaxHighlighting", "Syntax Highlighting", B, true),

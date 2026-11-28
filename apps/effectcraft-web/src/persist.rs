@@ -235,7 +235,7 @@ pub fn register_media(pool: &effectcraft_media::MediaPool) -> usize {
     let mut n = 0;
     for (path, _, _, persisted) in STORE.files() {
         if persisted
-            && !path.to_ascii_lowercase().ends_with(".ecproj")
+            && !path.to_ascii_lowercase().ends_with(".free-effect")
             && let Some(d) = STORE.file(&path)
         {
             pool.add_bytes(&path, d);

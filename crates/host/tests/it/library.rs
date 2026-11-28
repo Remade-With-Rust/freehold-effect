@@ -139,9 +139,9 @@ fn a_wrong_checksum_or_a_bad_module_installs_nothing() {
     let e = s.execute("library.install", json!({"id": "org.test.garbage", "wait": true})).unwrap_err().to_string();
     assert!(e.contains("didn't load"), "{e}");
     let e = s.execute("library.install", json!({"id": "org.test.web", "wait": true})).unwrap_err().to_string();
-    assert!(e.contains("isn't on GitHub"), "{e}");
+    assert!(e.contains("downloads nothing"), "{e}");
     let e = s.execute("library.install", json!({"id": "org.test.future", "wait": true})).unwrap_err().to_string();
-    assert!(e.contains("no release for this EffectCraft"), "{e}");
+    assert!(e.contains("no release for this Freehold Effect"), "{e}");
     assert_eq!(package(&s.execute("library.list", json!({})).unwrap(), "org.test.future")["needsNewerApp"], true);
     let lib = dir.join("Plug-ins").join("Library");
     for id in ["org.test.badsum", "org.test.garbage", "org.test.web"] {
@@ -149,7 +149,7 @@ fn a_wrong_checksum_or_a_bad_module_installs_nothing() {
     }
     assert!(!lib.join("installed.json").exists());
     // Remote catalogs must be on GitHub too; the list still works from the cached copy.
-    assert!(s.execute("library.refresh", json!({"catalog": "https://example.com/index.json"})).unwrap_err().to_string().contains("isn't on GitHub"));
+    assert!(s.execute("library.refresh", json!({"catalog": "https://example.com/index.json"})).unwrap_err().to_string().contains("downloads nothing"));
     assert!(s.execute("library.refresh", json!({"catalog": "http://raw.githubusercontent.com/x"})).is_err());
     let mut fresh = session(&dir);
     assert_eq!(fresh.execute("library.list", json!({})).unwrap()["packages"].as_array().unwrap().len(), 4, "read from catalog.json");

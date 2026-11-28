@@ -432,12 +432,12 @@ try {
   check(au.played > 0, "audio clock advancing");
   check(Math.max(...(pb.levelsDb || [-99])) > -20, `meters (${JSON.stringify(pb.levelsDb)})`);
 
-  // Save As → .ecproj download; reopen it.
-  await js(`effectcraft.execute("file.saveAs", {path: "/smoke.ecproj"})`);
-  const proj = await waitDownload((n) => n.endsWith(".ecproj"));
+  // Save As → .free-effect download; reopen it.
+  await js(`effectcraft.execute("file.saveAs", {path: "/smoke.free-effect"})`);
+  const proj = await waitDownload((n) => n.endsWith(".free-effect"));
   report.steps.save = proj;
   await js(`effectcraft.execute("file.newProject", {})`);
-  const opened = await js(`(async () => { const d = effectcraft.readFile("/smoke.ecproj"); const p = await effectcraft.addFile(new File([d], "smoke-copy.ecproj")); await new Promise(r => setTimeout(r, 800)); return {path: p, files: effectcraft.files()}; })()`);
+  const opened = await js(`(async () => { const d = effectcraft.readFile("/smoke.free-effect"); const p = await effectcraft.addFile(new File([d], "smoke-copy.free-effect")); await new Promise(r => setTimeout(r, 800)); return {path: p, files: effectcraft.files()}; })()`);
   const comps = await js(`effectcraft.inspect().then(i => i.activeComp)`);
   if (!comps) throw new Error("reopened project has no active comp");
   report.steps.reopen = { ...opened, activeComp: comps };
@@ -446,7 +446,7 @@ try {
   // and the footage check finds the imported media instead of marking it missing.
   const hf = await js(`(async () => {
     const p = await effectcraft.addFile(new File(["from the page"], "script-data.txt"));
-    await effectcraft.saveToBrowser("/host-files.ecproj");
+    await effectcraft.saveToBrowser("/host-files.free-effect");
     const run = await effectcraft.execute("script.run", {code: "var f = new File(" + JSON.stringify(p) + "); writeLn(f.open('r') ? f.read() : f.error);"});
     return {output: run.output, footage: await effectcraft.execute("footage.check", {wait: true})};
   })()`);
@@ -459,7 +459,7 @@ try {
   // survive a reload; File ▸ Open Recent reopens the project.
   await js(`effectcraft.execute("layer.newSolid", {name: "Persisted Solid", color: "#22aa66"})`);
   await js(`effectcraft.execute("prefs.set", {key: "general.recentItems", value: 7})`);
-  const saved = await js(`effectcraft.saveToBrowser("/persist-test.ecproj")`);
+  const saved = await js(`effectcraft.saveToBrowser("/persist-test.free-effect")`);
   await js(`effectcraft.execute("layer.newSolid", {name: "Unsaved Solid"})`);
   // A layer slow enough on the CPU for its buffer to go to the disk cache too (M13.30).
   await js(`(async () => {
@@ -504,9 +504,9 @@ try {
   report.steps.persistence = { saved, reloadMs: Date.now() - tr, load: load2, restored: info2.restored, storage: info2.storage, layers, recentItems, recent: rec.recentProjects, stored: paths, usage: after.usage, filesBefore: before.files.length };
   check(info2.restored, "session restored after reload");
   check(layers.includes("Persisted Solid") && layers.includes("Unsaved Solid"), `layers after reload: ${layers}`);
-  check(paths.includes("/tone.wav") && paths.includes("/persist-test.ecproj"), `stored files: ${paths}`);
+  check(paths.includes("/tone.wav") && paths.includes("/persist-test.free-effect"), `stored files: ${paths}`);
   check(recentItems === 7, `setting after reload: ${recentItems}`);
-  check(rec.recentProjects[0] === "/persist-test.ecproj", `recent projects: ${rec.recentProjects}`);
+  check(rec.recentProjects[0] === "/persist-test.free-effect", `recent projects: ${rec.recentProjects}`);
   // The disk cache survived the reload: the same frames come from it, not from a render.
   report.steps.diskCache = await js(`(async () => {
     const t0 = performance.now();

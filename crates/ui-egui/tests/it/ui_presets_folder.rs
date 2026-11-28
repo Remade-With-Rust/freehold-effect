@@ -11,7 +11,7 @@ use serde_json::json;
 fn expected_folder() -> String {
     let path = std::env::var("EC_PRESETS_DIR").unwrap_or_else(|_| {
         let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap();
-        std::path::Path::new(&home).join("Documents/EffectCraft/Presets").to_str().unwrap().to_string()
+        std::path::Path::new(&home).join("Documents/Freehold Effect/Presets").to_str().unwrap().to_string()
     });
     if path.is_empty() { path } else { std::path::absolute(path).unwrap().to_str().unwrap().to_string() }
 }
@@ -113,7 +113,7 @@ fn shared_preset_rows_search_apply_and_undo_the_selected_definition() {
     std::fs::create_dir(&files.0).unwrap();
     let mut entries = Vec::new();
     for (name, value) in [("Custom Cache A", 35.0), ("Custom Cache B", 70.0)] {
-        let path = files.0.join(format!("{name}.ecpreset"));
+        let path = files.0.join(format!("{name}.free-effect-preset"));
         let preset = json!({"effectcraftAnimationPreset": 1, "name": name, "properties": [{"path": "transform/opacity", "value": {"t": "Scalar", "v": value}}], "effects": []});
         std::fs::write(&path, serde_json::to_vec(&preset).unwrap()).unwrap();
         entries.push(PresetFile { name: name.into(), path: path.to_string_lossy().into_owned() });

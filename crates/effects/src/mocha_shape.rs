@@ -109,7 +109,7 @@ fn load(src: &str) -> Option<Arc<Vec<MochaShape>>> {
         return v;
     }
     let parsed =
-        if s.starts_with('{') || s.starts_with('[') { parse_shapes(s) } else { std::fs::read_to_string(s).ok().and_then(|t| parse_shapes(&t)) }.map(Arc::new);
+        if s.starts_with('{') || s.starts_with('[') { parse_shapes(s) } else { crate::freehold_files::read_text(s).and_then(|t| parse_shapes(&t)) }.map(Arc::new);
     if let Ok(mut c) = cache.lock() {
         if c.len() > 64 {
             c.clear();

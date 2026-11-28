@@ -83,13 +83,16 @@ pub struct Expressions;
 impl ExprHost for Expressions {
     fn eval(&self, ctx: &EvalCtx, layer: &Layer, prop: &Property, value: &Value) -> Result<Value, String> {
         match &prop.expr {
-            Some(e) => evaluate(self, ctx, layer, prop, value, &e.text),
+            // Freehold: off until turned on (FH-21); the property keeps its keyframed value.
+            Some(e) if effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Expressions) => evaluate(self, ctx, layer, prop, value, &e.text),
+            Some(_) => Ok(value.clone()),
             None => Ok(value.clone()),
         }
     }
 
     fn eval_text_selector(&self, ctx: &EvalCtx, layer: &Layer, prop: &Property, index: usize, total: usize, selector: [f64; 3]) -> Result<[f64; 3], String> {
-        let Some(e) = prop.expr.as_ref().filter(|_| prop.has_expression()) else {
+        let on = effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Expressions);
+        let Some(e) = prop.expr.as_ref().filter(|_| prop.has_expression() && on) else {
             let v = prop.value_at(layer.layer_time(ctx.time)).components();
             return Ok([v.first().copied().unwrap_or(100.0), v.get(1).copied().unwrap_or(100.0), v.get(2).copied().unwrap_or(100.0)]);
         };
@@ -145,6 +148,11 @@ fn evaluate_out(
     text: &str,
     text_selector: TextSelector,
 ) -> Result<runtime::Out, String> {
+    // Freehold: no expression runs while expressions are off (FH-21), and each run is counted.
+    if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Expressions) {
+        return Err(effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Expressions));
+    }
+    effectcraft_project::freehold::run::note_ran(effectcraft_project::freehold::run::Switch::Expressions);
     let TextSelector { index_total: text_sel, value: selector } = text_selector;
     let owner = Owner { comp: ctx.comp_id.0, layer: layer.id.0, uid: prop.uid, time: ctx.time, text: text.to_string() };
     let (depth, cycle) = FRAMES.with(|f| {
