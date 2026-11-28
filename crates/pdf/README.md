@@ -16,7 +16,7 @@ Charstring Format) for CFF font programs; **Adobe Type 1 Font Format** (version 
 font programs; the **PostScript Language Reference, third edition** and the **Encapsulated
 PostScript File Format Specification 3.0** for EPS; **ITU-T T.4** (07/2003) and **ITU-T T.6**
 (11/1988) for CCITT fax images. TrueType font programs are read through skrifa and JPEG (DCT)
-images through zune-jpeg (both permissively licensed, pure Rust). PDF document/object loading uses the shared `craft-pdf` parser described below. The retained
+images through rusty_jpeg, via effectcraft-picture (both permissively licensed, pure Rust). PDF document/object loading uses the shared `craft-pdf` parser described below. The retained
 drawing, PostScript, font and filter implementations were developed from the public
 specifications without copying third-party implementations. Test files (including the CFF
 and Type 1 fonts and the CCITT data) are generated in code ([`write`](src/write.rs) and the tests). One CCITT fixture was
@@ -83,7 +83,7 @@ ffmpeg elsewhere) to check the code tables against an independent implementation
   when the PDF gives no widths.
 - **Images** (§8.9): image XObjects and inline images (`BI … ID … EI`, abbreviated keys);
   1, 2, 4, 8 and 16 bits per component with `/Decode`; any colour space above (Indexed through
-  its palette, ICCBased through its `/Alternate` space); DCT (JPEG, through zune-jpeg; Adobe
+  its palette, ICCBased through its `/Alternate` space); DCT (JPEG, through rusty_jpeg, damaged streams recovered; Adobe
   inverted CMYK) and the general filters; stencil masks (`/ImageMask`) in the fill colour;
   soft masks (`/SMask` images) and colour-key and explicit `/Mask`s. Images become image nodes
   of the render tree (bilinear, box-filtered when minified).

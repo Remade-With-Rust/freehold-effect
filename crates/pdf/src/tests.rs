@@ -681,6 +681,45 @@ fn images_flate_smask_indexed_stencil_inline_and_dct() {
     assert!(l[0] > 0.85 && l[2] < 0.15 && r[2] > 0.85 && r[0] < 0.15, "{l:?} {r:?}");
 }
 
+/// A damaged DCT image still shows, as when zune-jpeg concealed the damage: rusty_jpeg recovers a
+/// stream cut short (here only its end-of-image marker is missing, so every pixel arrived) and
+/// one whose entropy-coded data has a bad Huffman code (the picture keeps its size).
+#[test]
+fn a_damaged_dct_image_still_shows() {
+    let objs = |data: Vec<u8>| -> Vec<u8> {
+        let im = "<< /Type /XObject /Subtype /Image /Width 16 /Height 16 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode >>";
+        page_pdf("q 100 0 0 50 0 0 cm /Im1 Do Q", "/XObject << /Im1 10 0 R >>", vec![(10, im.to_string(), Some(data))])
+    };
+    let mut jpg = vec![];
+    let mut rgb = ::image::RgbImage::new(16, 16);
+    for (x, _, p) in rgb.enumerate_pixels_mut() {
+        *p = if x < 8 { ::image::Rgb([255, 0, 0]) } else { ::image::Rgb([0, 0, 255]) };
+    }
+    ::image::DynamicImage::ImageRgb8(rgb).write_to(&mut std::io::Cursor::new(&mut jpg), ::image::ImageFormat::Jpeg).unwrap();
+    // Only the end-of-image marker missing: rusty_jpeg 0.4.7 refused it, zune-jpeg showed it whole.
+    let no_eoi = jpg[..jpg.len() - 2].to_vec();
+    assert!(effectcraft_picture::decode_jpeg(&no_eoi, None).is_err(), "decode_jpeg keeps 0.4.7's refusal");
+    let doc = parse(&objs(no_eoi)).unwrap();
+    assert!(doc.skipped.is_empty(), "{:?}", doc.skipped);
+    let img = render(&doc);
+    let (l, r) = (img.get(20, 75), img.get(80, 75));
+    assert!(l[0] > 0.85 && l[2] < 0.15 && r[2] > 0.85 && r[0] < 0.15, "{l:?} {r:?}");
+    // A bad Huffman code in the scan: decoded with what rusty_jpeg could recover, not skipped.
+    let sos = jpg.windows(2).position(|w| w == [0xFF, 0xDA]).unwrap();
+    let data = sos + 2 + usize::from(u16::from_be_bytes([jpg[sos + 2], jpg[sos + 3]]));
+    let mut bad = jpg.clone();
+    for i in (data + 4..(data + 24).min(bad.len() - 3)).step_by(2) {
+        bad[i] = 0xFF;
+        bad[i + 1] = 0x00;
+    }
+    let doc = parse(&objs(bad.clone())).unwrap();
+    assert!(doc.skipped.is_empty(), "{:?}", doc.skipped);
+    // It is rusty_jpeg's recovery (zune-jpeg is only the last resort, for what that refuses).
+    let ours = crate::image::jpeg_decode(&bad).unwrap();
+    let recovered = effectcraft_picture::decode_jpeg_recovered(&bad, None, None).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(ours, (recovered.pixels, 3));
+}
+
 #[test]
 fn soft_masks_and_blend_modes() {
     // Luminosity: a form that is white on the left half, transparent (→ black backdrop) elsewhere.

@@ -1,7 +1,7 @@
 //! Image XObjects and inline images (ISO 32000-1 §8.9): sample decoding (1–16 bits per
 //! component, `/Decode` arrays), colour spaces (through [`crate::color`]: Indexed lookups and
-//! ICCBased profiles by their `/Alternate` space), DCT (JPEG, through `rusty_jpeg`, and
-//! `zune-jpeg` for damaged files) and the general filters, stencil masks (`/ImageMask`), soft masks (`/SMask`) and colour-key
+//! ICCBased profiles by their `/Alternate` space), DCT (JPEG, through `rusty_jpeg`, which also
+//! recovers damaged files, and `zune-jpeg` for the damaged ones it refuses) and the general filters, stencil masks (`/ImageMask`), soft masks (`/SMask`) and colour-key
 //! and explicit masks (`/Mask`). The result is straight RGBA8.
 
 use crate::color::{Cs, color_space};
@@ -110,11 +110,17 @@ fn samples(file: &File, d: &Dict, raw: &[u8]) -> Result<(Vec<u8>, Option<usize>)
 }
 
 /// A DCT (JPEG) image: interleaved 8-bit samples (grey, RGB, or CMYK ink amounts) and the number
-/// of components. rusty_jpeg (effectcraft-picture) decodes it; a JPEG with damaged entropy-coded
-/// data or cut short, which rusty_jpeg refuses, goes to zune-jpeg, which conceals the damage, as
-/// before.
-fn jpeg_decode(data: &[u8]) -> Result<(Vec<u8>, usize), String> {
-    match effectcraft_picture::decode_jpeg(data, Some(MAX_SIDE as u32)) {
+/// of components. rusty_jpeg (effectcraft-picture) decodes it. A JPEG with damaged entropy-coded
+/// data or cut short, which rusty_jpeg 0.4.7 refused and zune-jpeg then concealed, is recovered by
+/// rusty_jpeg itself (libjpeg-turbo's way: what was lost is grey), so it still shows. One rusty_jpeg
+/// refuses even when recovering (cut right after a scan header, a reserved marker in the data) still
+/// goes to zune-jpeg, as every damaged image did before, so nothing that showed stops showing.
+pub(crate) fn jpeg_decode(data: &[u8]) -> Result<(Vec<u8>, usize), String> {
+    let decoded = match effectcraft_picture::decode_jpeg(data, Some(MAX_SIDE as u32)) {
+        Err(e) if e.concealable => effectcraft_picture::decode_jpeg_recovered(data, Some(MAX_SIDE as u32), Some(MAX_PIXELS as u64)),
+        other => other,
+    };
+    match decoded {
         Ok(j) => {
             let n = j.components();
             let mut px = if j.format == effectcraft_picture::JpegFormat::L16 {
@@ -125,7 +131,7 @@ fn jpeg_decode(data: &[u8]) -> Result<(Vec<u8>, usize), String> {
             };
             // rusty_jpeg reads every four-component JPEG the Adobe way (stored inverted). Without
             // an Adobe APP14 marker the samples are the ink amounts as stored, as zune-jpeg read
-            // them here before.
+            // them here before rusty_jpeg.
             if n == 4 && !has_adobe_marker(data) {
                 for v in &mut px {
                     *v = 255 - *v;
@@ -143,8 +149,8 @@ fn has_adobe_marker(data: &[u8]) -> bool {
     data.windows(5).take(4096).any(|w| w == b"Adobe")
 }
 
-/// zune-jpeg, for the damaged JPEGs rusty_jpeg refuses. Adobe CMYK JPEGs (an APP14 "Adobe" marker)
-/// store inverted values, which are turned back into ink amounts.
+/// zune-jpeg, for the damaged JPEGs rusty_jpeg refuses even when recovering. Adobe CMYK JPEGs (an
+/// APP14 "Adobe" marker) store inverted values, which are turned back into ink amounts.
 fn jpeg_decode_zune(data: &[u8]) -> Result<(Vec<u8>, usize), String> {
     use zune_jpeg::JpegDecoder;
     use zune_jpeg::zune_core::colorspace::ColorSpace;

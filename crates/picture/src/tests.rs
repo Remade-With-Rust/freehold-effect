@@ -191,6 +191,106 @@ fn a_jpeg_with_damaged_data_falls_back_to_zune() {
     }
 }
 
+/// Offsets of the first SOS marker and of the first byte of its entropy-coded data.
+fn first_scan(j: &[u8]) -> (usize, usize) {
+    let sos = j.windows(2).position(|w| w == [0xFF, 0xDA]).unwrap();
+    (sos, sos + 2 + usize::from(u16::from_be_bytes([j[sos + 2], j[sos + 3]])))
+}
+
+/// What rusty_jpeg 0.4.14 says about `data` on its own (it recovers damage by default).
+fn rusty_warnings(data: &[u8]) -> Vec<rusty_jpeg::decode::Warning> {
+    let mut dec = rusty_jpeg::decode::Decoder::new(data);
+    dec.decode().expect("rusty_jpeg recovers it");
+    dec.warnings().to_vec()
+}
+
+/// `jpeg` with its entropy-coded data all one bits for a stretch: no Huffman code is all ones.
+fn with_bad_huffman_code(jpeg: &[u8]) -> Vec<u8> {
+    let (_, data) = first_scan(jpeg);
+    let mut bad = jpeg.to_vec();
+    for i in (data + 8..data + 40).step_by(2) {
+        bad[i] = 0xFF;
+        bad[i + 1] = 0x00;
+    }
+    bad
+}
+
+/// rusty_jpeg 0.4.14 recovers a file cut short and a bad Huffman code itself; EffectCraft still
+/// gives both to zune-jpeg (through image), as rusty_jpeg 0.4.7's refusal did, so they open exactly
+/// as before.
+#[test]
+fn a_jpeg_rusty_jpeg_0_4_14_recovers_still_goes_to_zune_as_with_0_4_7() {
+    use rusty_jpeg::decode::Warning;
+    let jpeg = jpeg_of(&gradient(64, 64, false), 90);
+    let no_eoi = &jpeg[..jpeg.len() - 2];
+    assert!(rusty_warnings(no_eoi).contains(&Warning::Truncated));
+    assert!(matches!(decode_jpeg(no_eoi, None), Err(JpegError { concealable: true, .. })));
+    assert_eq!(load(no_eoi).unwrap(), image::load_from_memory(no_eoi).unwrap());
+    let bad = with_bad_huffman_code(&jpeg);
+    assert!(rusty_warnings(&bad).contains(&Warning::BadHuffmanCode));
+    assert!(matches!(decode_jpeg(&bad, None), Err(JpegError { concealable: true, .. })));
+    if let Ok(theirs) = image::load_from_memory(&bad) {
+        assert_eq!(load(&bad).unwrap(), theirs);
+    }
+}
+
+/// Stray bytes between two segments: rusty_jpeg 0.4.7 skipped them without a word, and 0.4.14
+/// (which now reports them) still reads the file here, to the same picture as the intact one.
+#[test]
+fn a_jpeg_with_stray_bytes_stays_with_rusty_jpeg_as_with_0_4_7() {
+    use rusty_jpeg::decode::Warning;
+    let jpeg = jpeg_of(&gradient(64, 64, false), 90);
+    let (sos, _) = first_scan(&jpeg);
+    let stray = [&jpeg[..sos], &[0x5A; 16][..], &jpeg[sos..]].concat();
+    assert!(rusty_warnings(&stray).contains(&Warning::ExtraneousBytes));
+    let ours = decode_jpeg(&stray, None).unwrap_or_else(|e| panic!("refused: {e}"));
+    assert_eq!(ours.pixels, decode_jpeg(&jpeg, None).unwrap_or_else(|e| panic!("refused: {e}")).pixels);
+    assert_eq!(load(&stray).unwrap(), load(&jpeg).unwrap());
+}
+
+/// A 12-bit DCT frame: rusty_jpeg 0.4.14 reads it (two bytes a sample), 0.4.7 refused it.
+/// EffectCraft keeps 0.4.7's route (zune-jpeg, and the header through image), so no 16-bit samples
+/// land in an 8-bit RGB picture.
+#[test]
+fn a_12_bit_jpeg_goes_to_zune_as_with_0_4_7() {
+    let mut jpeg = jpeg_of(&gradient(16, 16, false), 90);
+    // SOF0's precision byte to 12 and the marker to SOF1 (extended sequential, where 12 bits is legal).
+    let sof = jpeg.windows(2).position(|w| w == [0xFF, 0xC0]).unwrap();
+    jpeg[sof + 1] = 0xC1;
+    jpeg[sof + 4] = 12;
+    let mut dec = rusty_jpeg::decode::Decoder::new(&jpeg[..]);
+    if dec.read_info().is_ok() {
+        assert_eq!(dec.frame_header().unwrap().precision, 12);
+    }
+    assert!(matches!(decode_jpeg(&jpeg, None), Err(JpegError { concealable: true, .. })));
+    assert!(matches!(decode_jpeg_recovered(&jpeg, None, None), Err(JpegError { concealable: true, .. })));
+    assert!(jpeg_header(&jpeg).is_none());
+    match (load(&jpeg), image::load_from_memory(&jpeg)) {
+        (Ok(ours), Ok(theirs)) => assert_eq!(ours, theirs),
+        (ours, theirs) => assert!(ours.is_err() && theirs.is_err(), "ours {:?}, image {:?}", ours.is_ok(), theirs.is_ok()),
+    }
+}
+
+/// The PDF reader's path for what [`decode_jpeg`] refuses as damaged: rusty_jpeg's own recovery,
+/// at the picture's full size, where zune-jpeg concealed the damage before. An intact file reads
+/// the same both ways.
+#[test]
+fn a_damaged_jpeg_is_recovered_by_rusty_jpeg_for_the_pdf_reader() {
+    let jpeg = jpeg_of(&gradient(64, 48, false), 90);
+    for damaged in [jpeg[..jpeg.len() - 2].to_vec(), jpeg[..jpeg.len() * 3 / 4].to_vec(), with_bad_huffman_code(&jpeg)] {
+        assert!(decode_jpeg(&damaged, None).is_err());
+        let j = decode_jpeg_recovered(&damaged, None, None).unwrap_or_else(|e| panic!("refused: {e}"));
+        assert_eq!((j.width, j.height, j.components(), j.pixels.len()), (64, 48, 3, 64 * 48 * 3));
+    }
+    let a = decode_jpeg(&jpeg, None).unwrap_or_else(|e| panic!("refused: {e}"));
+    let b = decode_jpeg_recovered(&jpeg, None, None).unwrap_or_else(|e| panic!("refused: {e}"));
+    assert_eq!(a.pixels, b.pixels);
+    // The size limits hold on this path too.
+    assert!(matches!(decode_jpeg_recovered(&jpeg, Some(32), None), Err(JpegError { concealable: false, .. })));
+    assert!(matches!(decode_jpeg_recovered(&jpeg, None, Some(64 * 48 - 1)), Err(JpegError { concealable: false, .. })));
+    assert!(decode_jpeg_recovered(&jpeg, Some(64), Some(64 * 48)).is_ok());
+}
+
 #[test]
 fn jpeg_encode_round_trips() {
     let img = DynamicImage::ImageRgba8(gradient(48, 32, false)).to_rgb8();
