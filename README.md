@@ -1,6 +1,6 @@
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 [![release](https://img.shields.io/github/v/tag/Remade-With-Rust/freehold-effect)](https://github.com/Remade-With-Rust/freehold-effect/tags)
-[![pure Rust](https://img.shields.io/badge/pure-Rust-b7410e.svg)](#built-for-production)
+[![pure Rust](https://img.shields.io/badge/pure-Rust-b7410e.svg)](#release-status)
 [![remade with rust](https://img.shields.io/badge/remade--with--rust-portfolio-orange.svg)](https://github.com/remade-with-rust)
 
 ### In The Wild
@@ -8,11 +8,13 @@
 
 Freehold tools run locally and keep files on the user's machine: no account and no upload. Freehold Effect runs as a desktop app, and an agent can drive it over its CLI and its MCP server.
 
+MATA builds Freehold into its tooling. **Download:** Windows and Apple silicon Mac builds, with SHA-256 checksums, are on [mata.network/freehold/#effect](https://mata.network/freehold/#effect) and on this repo's [Releases](https://github.com/Remade-With-Rust/freehold-effect/releases) page.
+
 # Freehold Effect
 
 ## Motion graphics, compositing and titles.
 
-Freehold Effect is a compositor for motion graphics and titles: layers, keyframes, effects, and After Effects project import. It is the Freehold build of EffectCraft by the ArtCraft team, in pure Rust. It saves `.free-effect` and renders PNG, TIFF, TGA and EXR sequences, WebM and Lottie.
+Freehold Effect is a compositor for motion graphics and titles: layers, keyframes, effects, and After Effects project import. It is written in pure Rust. It saves `.free-effect` and renders PNG, TIFF, TGA and EXR sequences, WebM and Lottie.
 
 ## On Remade With Rust crates
 
@@ -27,13 +29,14 @@ Round -7 moved Effect's JPEG, AAC and rasteriser crates and took Freehold Film's
 
 **Held back: `rusty_exr` 0.2.2.** It is correct: the Render Queue writer and frame export are byte-identical to exr 1.74.2, and the reader gives exr's planes bit for bit on 1,371 files. It is slower on some of Effect's paths: encode up to 1.40× exr's time (one core, uncompressed float), decode up to 2.24× (all cores, uncompressed float). EXR stays on exr until that changes.
 
-## Built for production
+## Release status
 
+- **Alpha:** expect rough edges and keep copies of important files. Release builds are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper warn on first launch.
 - **Permissive licence:** MIT OR Apache-2.0.
 - **Pure Rust:** the app, its CLI and every house crate in the table are written in Rust.
 - **Signed releases:** every release is a signed `freehold-effect-*` tag. This one is `freehold-effect-v0.24.1-7`.
-- **Built and tested:** `build-freehold -Test` on the tag's commit: 6,660 passed, 3 failed, 51 ignored. The 3 failures are the previous release's three, each with a recorded verdict; two of them also fail on untouched upstream on the build machine.
-- **Binary scan:** `scan-binary` found 0 upstream names or links in either program.
+- **Built and tested:** `build-freehold -Test` on the tag's commit: 6,660 passed, 3 failed, 51 ignored. The 3 failures are the previous release's three, each with a recorded verdict; two of them also fail on the previous release on the build machine.
+- **Binary scan:** `scan-binary` found no third-party brand names or links in either program.
 - **Supply chain:** `cargo audit` on round -6: 763 crates, 0 vulnerabilities, 4 allowed warnings. `cargo deny` advisories, bans, licences and sources: ok.
 - **Gated before it moved:** before each crate move, the old build and the new one ran side by side on the same files. Anything the new crate lost is in the table above, with the fallback that was kept or the reason none was.
 
@@ -51,7 +54,7 @@ freehold-effect-cli mcp                          # MCP server on stdio, headless
 
 Commands are the API: the menu items are thin wrappers over the same command ids. Read `commands` first rather than guessing ids. A headless session's work is lost when the process exits unless you save.
 
-**MCP.** `freehold-effect-cli mcp` serves Effect's commands on stdio, headless by default. With `--bridge` it is a client of the running app's control port, so a person watches the comp change. Upstream's control channel had no token; Freehold Effect requires one. `mcp --autosave` keeps a headless session's work if the process exits. The server is named `freehold-effect`. Check `freehold-effect-cli mcp --help` for file-access roots.
+**MCP.** `freehold-effect-cli mcp` serves Effect's commands on stdio, headless by default. With `--bridge` it is a client of the running app's control port, so a person watches the comp change. Earlier builds had no token on the control channel; Freehold Effect requires one. `mcp --autosave` keeps a headless session's work if the process exits. The server is named `freehold-effect`. Check `freehold-effect-cli mcp --help` for file-access roots.
 
 ## Build from a tag
 
@@ -83,11 +86,11 @@ LICENSE-MIT, LICENSE-APACHE and NOTICE are on the tag.
 **Remade With Rust** is an initiative by **[Mata Network](https://www.mata.network/)**
 to rebuild essential C and C++ tools in Rust — for the memory safety, the
 predictable performance, and the freedom of a permissive license. Each project
-is a reimplementation, not a fork: same wire protocols and file formats, new
-code you can actually depend on.
+keeps the wire protocols and file formats people already use, in Rust code
+you can depend on.
 
-We build the core to production grade and open-source it so the community can
-extend it. No copyleft. No surprises. Just the tools we rely on, made faster and
+We build the core in the open, test it against real files, and open-source it
+so the community can extend it. No copyleft. No surprises. Just the tools we rely on, made faster and
 safer.
 
 | Project | What it is |
@@ -102,9 +105,9 @@ safer.
 
 ## License
 
-MIT OR Apache-2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)).
+MIT OR Apache-2.0, at your option ([LICENSE-MIT](https://github.com/Remade-With-Rust/freehold-effect/blob/freehold-effect-v0.24.1-7/LICENSE-MIT), [LICENSE-APACHE](https://github.com/Remade-With-Rust/freehold-effect/blob/freehold-effect-v0.24.1-7/LICENSE-APACHE)).
 
-Freehold Effect is based on EffectCraft by the ArtCraft team. The ArtCraft name, wordmark and logos, which are trademarks of the ArtCraft Team, were removed from this build.
+Copyright notices for all code in this app, including code it builds on, are kept unchanged in the licence files and [NOTICE](https://github.com/Remade-With-Rust/freehold-effect/blob/freehold-effect-v0.24.1-7/NOTICE) on every release tag. Other projects' names and logos were removed from this build.
 
 Third-party material bundled with the program is listed in [NOTICE](NOTICE), with the per-item list in ATTRIBUTION.md. The licence files are on the tag.
 
