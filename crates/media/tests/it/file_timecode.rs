@@ -7,8 +7,7 @@ use filmcraft_isobmff::{Brand, Mp4Writer, SampleEntry, TimecodeConfig, TrackConf
 
 /// A two-frame 24 fps Motion JPEG MOV, with a timecode track from `start_frame` when given.
 fn mov(start_frame: Option<u32>) -> Vec<u8> {
-    let mut jpeg = Vec::new();
-    image::RgbImage::from_pixel(16, 16, image::Rgb([200, 40, 90])).write_to(&mut Cursor::new(&mut jpeg), image::ImageFormat::Jpeg).expect("jpeg");
+    let jpeg = effectcraft_picture::encode_jpeg_rgb8(16, 16, image::RgbImage::from_pixel(16, 16, image::Rgb([200, 40, 90])).as_raw(), 75).expect("jpeg");
     let mut w = Mp4Writer::new(Cursor::new(Vec::new()), WriterOptions::new(Brand::Mov)).expect("writer");
     let v = w.add_track(TrackConfig::new(SampleEntry::jpeg(16, 16), 24)).expect("video track");
     if let Some(start) = start_frame {

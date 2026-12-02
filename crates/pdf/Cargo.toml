@@ -17,14 +17,11 @@ effectcraft-text = { workspace = true }
 miniz_oxide = "0.9"
 # Embedded TrueType / OpenType font programs (MIT OR Apache-2.0).
 skrifa = { workspace = true }
-# DCT (JPEG) images: rusty_jpeg through effectcraft-picture, which also recovers the damaged ones,
-# and zune-jpeg (MIT OR Apache-2.0 OR Zlib; pure Rust) only for damaged ones rusty_jpeg refuses even
-# when recovering (as every damaged one went to it before the house-crate migration).
+# DCT (JPEG) images: rusty_jpeg through effectcraft-picture, which also recovers the damaged ones.
 effectcraft-picture = { workspace = true }
-zune-jpeg = "0.5"
 
 [dev-dependencies]
-# Encodes JPEG fixtures for the DCT image test.
+# Pixel buffers for the DCT image test's fixtures (encoded with effectcraft-picture).
 image = { workspace = true }
 effectcraft-raster = { workspace = true }
 

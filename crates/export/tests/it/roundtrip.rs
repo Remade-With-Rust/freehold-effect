@@ -314,7 +314,13 @@ fn prores_alpha_final_run_is_present_in_exported_movies() {
 fn check_still_dir(dir: &Path, ext: &str, tol: f32, alpha: bool) {
     for k in 0..FRAMES {
         let path = sequence_path(&dir.join(format!("f_[#####].{ext}")).to_string_lossy(), k as i64);
-        let img = image::open(&path).unwrap_or_else(|e| panic!("{path}: {e}")).to_rgba8();
+        // JPEG frames read back with rusty_jpeg (effectcraft-picture): image's JPEG codec is not built.
+        let img = if ext == "jpg" {
+            std::fs::read(&path).map_err(|e| e.to_string()).and_then(|b| effectcraft_picture::load(&b).map_err(|e| e.to_string()))
+        } else {
+            image::open(&path).map_err(|e| e.to_string())
+        };
+        let img = img.unwrap_or_else(|e| panic!("{path}: {e}")).to_rgba8();
         assert_eq!(img.dimensions(), (W, H));
         let img = Image::from_rgba8(W, H, img.as_raw());
         if alpha {

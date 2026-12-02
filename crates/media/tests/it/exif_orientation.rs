@@ -24,8 +24,7 @@ fn quartered_jpeg(tag: Option<u8>) -> Vec<u8> {
         };
         image::Rgb(c.map(|v| (v * 255.0) as u8))
     });
-    let mut jpeg = Vec::new();
-    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 100).encode_image(&img).expect("encode");
+    let mut jpeg = effectcraft_picture::encode_jpeg_rgb8(32, 16, img.as_raw(), 100).expect("encode");
     let Some(tag) = tag else { return jpeg };
     // APP1 "Exif": a big-endian TIFF header and one IFD holding Orientation (0x0112, SHORT).
     let mut app1 = vec![0xFF, 0xE1, 0x00, 0x22];

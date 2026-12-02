@@ -37,7 +37,7 @@ log = { workspace = true }
 
 [dev-dependencies]
 # Rendered PNG sequences and FFmpeg frames read back with image's own PNG decoder (an independent check).
-image = { workspace = true, features = ["png", "jpeg"] }
+image = { workspace = true, features = ["png"] }
 tempfile = { workspace = true }
 effectcraft-media = { workspace = true }
 # craft-audio's AAC decoder: an independent decoder of the AAC the export writes (aac_tests).

@@ -18,4 +18,4 @@ rusty_webp = { workspace = true }
 
 [dev-dependencies]
 # image's own PNG, GIF and WebP codecs as the oracle the house decoders are checked against.
-image = { workspace = true, features = ["png", "jpeg", "gif", "webp"] }
+image = { workspace = true, features = ["png", "gif", "webp"] }
