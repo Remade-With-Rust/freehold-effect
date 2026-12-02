@@ -116,7 +116,7 @@ filmcraft-prores = { git = "https://github.com/storytold/filmcraft", rev = "d5ea
 craft-audio = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "b72cb4d68ca09cf067f144afc1f13abe1e82e1ed", default-features = false, features = ["aac-encode"] }
 # Remade With Rust Opus decoder: the round-trip oracle of effectcraft-opusenc (dev-dependency of
 # crates/opusenc and crates/export), in place of filmcraft-opus, which FilmCraft v0.20.1 no longer has.
-rusty-opus = "1.1.1"
+rusty-opus = "1.2.1"
 # AAC configurations, program config elements and the decoder's channel layout (crates/media), as
 # FilmCraft's house branch decodes AAC with it; and the export's mono and stereo AAC encoder
 # (crates/export: rusty_aac's streaming encoder, in place of craft-audio's, as Freehold Film -3; 2.1.1 had the #129 fidelity fixes,
@@ -293,19 +293,19 @@ winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457
 # rusty_aac, rusty-opus, rff-format-ogg, filmcraft-picture). Its v0.20.1 contains the d5ead4ba pin
 # above. Every entry is used (see `cargo xtask lock-patches`).
 [patch."https://github.com/storytold/filmcraft"]
-filmcraft-codecs = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-media = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-frame = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-color = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-time = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-h264enc = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-prores = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-isobmff = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-matroska = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-mpegts = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-vp9 = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-hevc = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-av1 = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-interchange = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-project = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
-filmcraft-geom = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "d86361f05f0d24812730a2372e5fd6f3bf5804f8" }
+filmcraft-codecs = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-media = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-frame = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-color = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-time = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-h264enc = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-prores = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-isobmff = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-matroska = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-mpegts = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-vp9 = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-hevc = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-av1 = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-interchange = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-project = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
+filmcraft-geom = { git = "https://github.com/Remade-With-Rust/freehold-film", rev = "39915a648c4b8230b571201da1f4514e1ce4678a" }
