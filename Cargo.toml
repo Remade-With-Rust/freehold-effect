@@ -96,6 +96,11 @@ rusty_png = "0.3.3"
 rusty_jpeg = "0.5.2"
 rusty_gif = { version = "0.1.3", default-features = false, features = ["std", "raii_no_panic", "color_quant"] }
 rusty_webp = "0.2.3"
+# Remade With Rust zlib (rusty_zlib, the zlib-rs fork): every zlib-rs and rusty_zlib in the graph
+# comes from its v0.1.4 tag ([patch.crates-io] below), so flate2's zlib-rs backend and rusty_png
+# deflate with it. The programs turn on its dense levels (smaller output at the same level); the
+# libraries never do.
+zlib-rs = { version = "0.6", default-features = false }
 same-file = "1.0"
 tempfile = "3.27"
 
@@ -271,6 +276,10 @@ codegen-units = 1
 [patch.crates-io]
 # Remade With Rust: serde_json fork with byte-identical output, for the whole dependency graph.
 serde_json = { git = "https://github.com/Remade-With-Rust/rusty_json_turbo", rev = "fedea2aa8025f4d7fd4eb02ea6041fbbee4d4d34" }
+# Remade With Rust: rusty_zlib for the whole graph (flate2's zlib-rs backend through rusty_zlib's
+# compat crate, and rusty_png's own rusty_zlib), from its release tag.
+zlib-rs = { git = "https://github.com/Remade-With-Rust/rusty_zlib", tag = "v0.1.4" }
+rusty_zlib = { git = "https://github.com/Remade-With-Rust/rusty_zlib", tag = "v0.1.4" }
 hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545", version = "=0.7.2" }
 hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545", version = "=0.3.0" }
 ecolor = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
