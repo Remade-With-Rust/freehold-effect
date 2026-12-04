@@ -46,10 +46,10 @@ fn essential_graphics_template_via_script_and_commands() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("build.jsx"), BUILD).unwrap();
 
-    let r = ok(&dir, &["script", "build.jsx", "--save-as", "t.ecproj"]);
+    let r = ok(&dir, &["script", "build.jsx", "--save-as", "t.free-effect"]);
     assert_eq!(r["ok"], true, "{r}");
     assert_eq!(r["output"], "controls: 3");
-    let list = ok(&dir, &["exec", "essential.list", r##"{"comp":"Lower Third"}"##, "t.ecproj"]);
+    let list = ok(&dir, &["exec", "essential.list", r##"{"comp":"Lower Third"}"##, "t.free-effect"]);
     let controls: Vec<(String, String)> =
         list["controls"].as_array().unwrap().iter().map(|c| (c["name"].as_str().unwrap().to_string(), c["type"].as_str().unwrap().to_string())).collect();
     assert_eq!(
@@ -63,7 +63,7 @@ fn essential_graphics_template_via_script_and_commands() {
         &dir,
         &[
             "run",
-            "t.ecproj",
+            "t.free-effect",
             "comp.new",
             r##"{"name":"Edit","width":320,"height":90,"frameRate":12,"duration":2}"##,
             "layer.addItem",
@@ -83,15 +83,15 @@ fn essential_graphics_template_via_script_and_commands() {
             "--save",
         ],
     );
-    let inst = ok(&dir, &["exec", "essential.instance", r##"{"comp":"Edit","layer":"#1"}"##, "t.ecproj"]);
+    let inst = ok(&dir, &["exec", "essential.instance", r##"{"comp":"Edit","layer":"#1"}"##, "t.free-effect"]);
     assert!(inst["controls"].as_array().unwrap().iter().all(|c| c["overridden"] == true), "{inst}");
-    let (code, e) = cli(&dir, &["exec", "essential.set", r##"{"comp":"Edit","layer":"#1","control":"Subtitle","value":"x"}"##, "t.ecproj"]);
+    let (code, e) = cli(&dir, &["exec", "essential.set", r##"{"comp":"Edit","layer":"#1","control":"Subtitle","value":"x"}"##, "t.free-effect"]);
     assert_eq!(code, 1);
     assert!(e["error"].as_str().unwrap().contains("controls: Title, Bar Color, Bar Opacity"), "{e} ({r})");
 
     // Render both instances and compare.
-    ok(&dir, &["render-frame", "t.ecproj", "--comp", "Edit", "--time", "1", "--out", "edit.png"]);
-    ok(&dir, &["render-frame", "t.ecproj", "--comp", "Plain", "--time", "1", "--out", "plain.png"]);
+    ok(&dir, &["render-frame", "t.free-effect", "--comp", "Edit", "--time", "1", "--out", "edit.png"]);
+    ok(&dir, &["render-frame", "t.free-effect", "--comp", "Plain", "--time", "1", "--out", "plain.png"]);
     let edit = image::open(dir.join("edit.png")).unwrap().to_rgba8();
     let plain = image::open(dir.join("plain.png")).unwrap().to_rgba8();
     let bar = edit.get_pixel(10, 75).0;
@@ -104,21 +104,21 @@ fn essential_graphics_template_via_script_and_commands() {
     assert!(diff(10, 45) > 100, "the title text differs");
 
     // Export the template and bring it into a fresh project.
-    let x = ok(&dir, &["exec", "essential.exportTemplate", r##"{"comp":"Lower Third","path":"lt.ectemplate"}"##, "t.ecproj"]);
+    let x = ok(&dir, &["exec", "essential.exportTemplate", r##"{"comp":"Lower Third","path":"lt.free-effect-templatez"}"##, "t.free-effect"]);
     assert_eq!(x["controls"], 3, "{x}");
-    let info = ok(&dir, &["exec", "essential.templateInfo", r##"{"path":"lt.ectemplate"}"##, "--empty"]);
+    let info = ok(&dir, &["exec", "essential.templateInfo", r##"{"path":"lt.free-effect-templatez"}"##, "--empty"]);
     assert_eq!(info["name"], "Lower Third", "{info}");
-    let imp = ok(&dir, &["run", "--empty", "essential.importTemplate", r##"{"path":"lt.ectemplate"}"##, "--save-as", "fresh.ecproj"]);
+    let imp = ok(&dir, &["run", "--empty", "essential.importTemplate", r##"{"path":"lt.free-effect-templatez"}"##, "--save-as", "fresh.free-effect"]);
     assert!(imp["saved"].is_string(), "{imp}");
-    let list = ok(&dir, &["exec", "essential.list", r##"{"comp":"Lower Third"}"##, "fresh.ecproj"]);
+    let list = ok(&dir, &["exec", "essential.list", r##"{"comp":"Lower Third"}"##, "fresh.free-effect"]);
     assert_eq!(list["controls"].as_array().unwrap().len(), 3, "{list}");
 
     // One-shot rendering applies the JSON values to an instance, preserving the template defaults.
-    let original_template = std::fs::read(dir.join("lt.ectemplate")).unwrap();
+    let original_template = std::fs::read(dir.join("lt.free-effect-templatez")).unwrap();
     std::fs::write(dir.join("values.json"), r##"{"Title":"John Smith","Bar Color":"#00c080","bar opacity":50}"##).unwrap();
-    ok(&dir, &["render-frame", "--template", "lt.ectemplate", "--values", "values.json", "--time", "1", "--out", "direct.png"]);
+    ok(&dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", "values.json", "--time", "1", "--out", "direct.png"]);
     assert_eq!(image::open(dir.join("direct.png")).unwrap().to_rgba8(), edit);
-    ok(&dir, &["frame", "--template", "lt.ectemplate", "--frame", "12", "--out", "defaults.png"]);
+    ok(&dir, &["frame", "--template", "lt.free-effect-templatez", "--frame", "12", "--out", "defaults.png"]);
     assert_eq!(image::open(dir.join("defaults.png")).unwrap().to_rgba8(), plain);
 
     let output = dir.join("sequence/direct_[#####].png");
@@ -127,7 +127,7 @@ fn essential_graphics_template_via_script_and_commands() {
         &[
             "render",
             "--template",
-            "lt.ectemplate",
+            "lt.free-effect-templatez",
             "--values",
             "values.json",
             "--out",
@@ -150,7 +150,7 @@ fn essential_graphics_template_via_script_and_commands() {
         .collect();
     assert_eq!(frames.len(), 1, "{frames:?}");
     assert_eq!(image::open(&frames[0]).unwrap().to_rgba8(), edit);
-    assert_eq!(std::fs::read(dir.join("lt.ectemplate")).unwrap(), original_template);
+    assert_eq!(std::fs::read(dir.join("lt.free-effect-templatez")).unwrap(), original_template);
 
     invalid_template_values_fail_cleanly(&dir);
     template_usage_errors(&dir);
@@ -171,21 +171,21 @@ fn invalid_template_values_fail_cleanly(dir: &PathBuf) {
         std::fs::write(dir.join(&values_file), values).unwrap();
         let output_dir = dir.join(format!("failed-{name}"));
         let out = output_dir.join("frame_[#####].png");
-        let (code, error) = cli(dir, &["render", "--template", "lt.ectemplate", "--values", &values_file, "--out", out.to_str().unwrap()]);
+        let (code, error) = cli(dir, &["render", "--template", "lt.free-effect-templatez", "--values", &values_file, "--out", out.to_str().unwrap()]);
         assert_eq!(code, 1, "{name}: {error}");
         assert!(error["error"].as_str().unwrap().contains(expected), "{name}: {error}");
         assert!(!output_dir.exists(), "{name}: invalid input created render output");
         std::fs::write(dir.join("untouched.png"), b"existing output").unwrap();
-        let (code, error) = cli(dir, &["render-frame", "--template", "lt.ectemplate", "--values", &values_file, "--out", "untouched.png"]);
+        let (code, error) = cli(dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", &values_file, "--out", "untouched.png"]);
         assert_eq!(code, 1, "{name}: {error}");
         assert_eq!(std::fs::read(dir.join("untouched.png")).unwrap(), b"existing output");
     }
-    let (code, error) = cli(dir, &["render-frame", "--template", "lt.ectemplate", "--values", "missing-values.json", "--out", "missing.png"]);
+    let (code, error) = cli(dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", "missing-values.json", "--out", "missing.png"]);
     assert_eq!(code, 1, "{error}");
     assert!(error["error"].as_str().unwrap().contains("cannot read values"), "{error}");
     assert!(!dir.join("missing.png").exists());
     std::fs::write(dir.join("large-values.json"), vec![b' '; 1024 * 1024 + 1]).unwrap();
-    let (code, error) = cli(dir, &["render-frame", "--template", "lt.ectemplate", "--values", "large-values.json", "--out", "large.png"]);
+    let (code, error) = cli(dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", "large-values.json", "--out", "large.png"]);
     assert_eq!(code, 1, "{error}");
     assert!(error["error"].as_str().unwrap().contains("exceeds 1 MiB"), "{error}");
     assert!(!dir.join("large.png").exists());
@@ -194,11 +194,11 @@ fn invalid_template_values_fail_cleanly(dir: &PathBuf) {
 fn template_usage_errors(dir: &PathBuf) {
     for args in [
         vec!["render-frame", "--values", "values.json"],
-        vec!["info", "--template", "lt.ectemplate"],
-        vec!["render-frame", "--template", "lt.ectemplate", "--comp", "Lower Third"],
-        vec!["render-frame", "t.ecproj", "--template", "lt.ectemplate"],
-        vec!["render", "--template", "lt.ectemplate", "--queue"],
-        vec!["render-frame", "--template", "lt.ectemplate", "--bridge", "1"],
+        vec!["info", "--template", "lt.free-effect-templatez"],
+        vec!["render-frame", "--template", "lt.free-effect-templatez", "--comp", "Lower Third"],
+        vec!["render-frame", "t.free-effect", "--template", "lt.free-effect-templatez"],
+        vec!["render", "--template", "lt.free-effect-templatez", "--queue"],
+        vec!["render-frame", "--template", "lt.free-effect-templatez", "--bridge", "1"],
     ] {
         let output = Command::new(crate::binary()).current_dir(dir).args(&args).output().unwrap();
         assert_eq!(output.status.code(), Some(2), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
@@ -208,7 +208,7 @@ fn template_usage_errors(dir: &PathBuf) {
 fn rational_template_keeps_exact_rate(dir: &PathBuf, original_template: &[u8]) {
     // File-loaded templates can use exact rational rates that comp.new's float parser rounds.
     // Preserve that rate, Tick duration, work area, background and locked source layers.
-    let mut project = effectcraft_engine::project::Project::from_json(&std::fs::read_to_string(dir.join("t.ecproj")).unwrap()).unwrap();
+    let mut project = effectcraft_engine::project::Project::from_json(&std::fs::read_to_string(dir.join("t.free-effect")).unwrap()).unwrap();
     let source = project.find_by_name("Lower Third").unwrap().id;
     let rate = effectcraft_time::FrameRate::new(24001, 1001);
     let comp = project.comp_mut(source).unwrap();
@@ -217,22 +217,22 @@ fn rational_template_keeps_exact_rate(dir: &PathBuf, original_template: &[u8]) {
     comp.work_area = (rate.tick_of(3), rate.tick_of(7));
     comp.background = [0.08, 0.16, 0.24];
     comp.layers.first_mut().unwrap().switches.locked = true;
-    std::fs::write(dir.join("rational.ecproj"), project.to_json()).unwrap();
-    ok(dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"rational.ectemplate"}"#, "rational.ecproj"]);
-    let rational_template = std::fs::read(dir.join("rational.ectemplate")).unwrap();
-    let rational = ok(dir, &["render-frame", "--template", "rational.ectemplate", "--frame", "5", "--out", "rational.png"]);
+    std::fs::write(dir.join("rational.free-effect"), project.to_json()).unwrap();
+    ok(dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"rational.free-effect-templatez"}"#, "rational.free-effect"]);
+    let rational_template = std::fs::read(dir.join("rational.free-effect-templatez")).unwrap();
+    let rational = ok(dir, &["render-frame", "--template", "rational.free-effect-templatez", "--frame", "5", "--out", "rational.png"]);
     assert!((rational["time"].as_f64().unwrap() - 5.0 / rate.as_f64()).abs() < 1e-9, "{rational}");
     assert_eq!((rational["width"].as_u64().unwrap(), rational["height"].as_u64().unwrap()), (320, 90));
     let output = dir.join("rational-work-area/frame_[#####].png");
-    ok(dir, &["render", "--template", "rational.ectemplate", "--work-area", "--out", output.to_str().unwrap(), "--format", "png", "--resolution", "0.05"]);
+    ok(dir, &["render", "--template", "rational.free-effect-templatez", "--work-area", "--out", output.to_str().unwrap(), "--format", "png", "--resolution", "0.05"]);
     let count = std::fs::read_dir(dir.join("rational-work-area"))
         .unwrap()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().is_some_and(|extension| extension == "png"))
         .count();
     assert_eq!(count, 4, "the template's exact work area contains frames 3 through 6");
-    assert_eq!(std::fs::read(dir.join("rational.ectemplate")).unwrap(), rational_template);
-    assert_eq!(std::fs::read(dir.join("lt.ectemplate")).unwrap(), original_template);
+    assert_eq!(std::fs::read(dir.join("rational.free-effect-templatez")).unwrap(), rational_template);
+    assert_eq!(std::fs::read(dir.join("lt.free-effect-templatez")).unwrap(), original_template);
 }
 
 fn template_output_alias_fixture(case: &str) -> PathBuf {
@@ -240,34 +240,34 @@ fn template_output_alias_fixture(case: &str) -> PathBuf {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("build.jsx"), BUILD).unwrap();
-    let built = ok(&dir, &["script", "build.jsx", "--save-as", "t.ecproj"]);
+    let built = ok(&dir, &["script", "build.jsx", "--save-as", "t.free-effect"]);
     assert_eq!(built["output"], "controls: 3", "{built}");
-    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"lt.ectemplate"}"#, "t.ecproj"]);
+    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"lt.free-effect-templatez"}"#, "t.free-effect"]);
     assert_eq!(exported["controls"], 3, "{exported}");
     std::fs::write(dir.join("values.json"), r##"{"Title":"John Smith","Bar Color":"#00c080","bar opacity":50}"##).unwrap();
-    let template_before = std::fs::read(dir.join("lt.ectemplate")).unwrap();
+    let template_before = std::fs::read(dir.join("lt.free-effect-templatez")).unwrap();
     let values_before = std::fs::read(dir.join("values.json")).unwrap();
 
     // The same valid inputs must still render to a distinct output before testing aliases.
-    ok(&dir, &["render-frame", "--template", "lt.ectemplate", "--values", "values.json", "--time", "1", "--out", "ordinary.png"]);
+    ok(&dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", "values.json", "--time", "1", "--out", "ordinary.png"]);
     let image = image::open(dir.join("ordinary.png")).unwrap().to_rgba8();
     let bar = image.get_pixel(10, 75).0;
     assert!(bar[0] < 15 && (bar[1] as i32 - 96).abs() < 8 && (bar[2] as i32 - 64).abs() < 8, "50 % of #00c080 over black: {bar:?}");
-    assert_eq!(std::fs::read(dir.join("lt.ectemplate")).unwrap(), template_before);
+    assert_eq!(std::fs::read(dir.join("lt.free-effect-templatez")).unwrap(), template_before);
     assert_eq!(std::fs::read(dir.join("values.json")).unwrap(), values_before);
     dir
 }
 
 fn assert_template_output_preserves_inputs(dir: &PathBuf, out: &str) -> Value {
-    let template_before = std::fs::read(dir.join("lt.ectemplate")).unwrap();
+    let template_before = std::fs::read(dir.join("lt.free-effect-templatez")).unwrap();
     let values_before = std::fs::read(dir.join("values.json")).unwrap();
     // Read the inputs before interpreting the subprocess status or error text.
     let result = Command::new(crate::binary())
         .current_dir(dir)
-        .args(["render-frame", "--template", "lt.ectemplate", "--values", "values.json", "--time", "1", "--out", out, "--json"])
+        .args(["render-frame", "--template", "lt.free-effect-templatez", "--values", "values.json", "--time", "1", "--out", out, "--json"])
         .output()
         .unwrap();
-    let template_after = std::fs::read(dir.join("lt.ectemplate")).unwrap();
+    let template_after = std::fs::read(dir.join("lt.free-effect-templatez")).unwrap();
     let values_after = std::fs::read(dir.join("values.json")).unwrap();
     let template_preserved = template_after == template_before;
     let values_preserved = values_after == values_before;
@@ -290,7 +290,7 @@ fn assert_template_output_preserves_inputs(dir: &PathBuf, out: &str) -> Value {
 #[test]
 fn template_frame_output_cannot_replace_its_template_input() {
     let dir = template_output_alias_fixture("template");
-    assert_template_output_preserves_inputs(&dir, "lt.ectemplate");
+    assert_template_output_preserves_inputs(&dir, "lt.free-effect-templatez");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -305,14 +305,14 @@ fn template_frame_output_cannot_replace_its_values_input() {
 fn template_frame_output_cannot_alias_its_template_through_parent_components() {
     let dir = template_output_alias_fixture("normalized-template");
     std::fs::create_dir(dir.join("alias")).unwrap();
-    let out = "alias/../lt.ectemplate";
-    assert_eq!(dir.join(out).canonicalize().unwrap(), dir.join("lt.ectemplate").canonicalize().unwrap());
+    let out = "alias/../lt.free-effect-templatez";
+    assert_eq!(dir.join(out).canonicalize().unwrap(), dir.join("lt.free-effect-templatez").canonicalize().unwrap());
     assert_template_output_preserves_inputs(&dir, out);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
 fn timeline_tail_render_pair(dir: &PathBuf, name: &str, duration: effectcraft_time::Tick) {
-    let mut project = effectcraft_engine::project::Project::from_json(&std::fs::read_to_string(dir.join("base.ecproj")).unwrap()).unwrap();
+    let mut project = effectcraft_engine::project::Project::from_json(&std::fs::read_to_string(dir.join("base.free-effect")).unwrap()).unwrap();
     let source = project.find_by_name("Lower Third").unwrap().id;
     let comp = project.comp_mut(source).unwrap();
     assert_eq!(comp.frame_rate, effectcraft_time::FrameRate::new(12, 1));
@@ -322,8 +322,8 @@ fn timeline_tail_render_pair(dir: &PathBuf, name: &str, duration: effectcraft_ti
         layer.out_point = duration;
     }
     assert!(comp.layers.iter().all(|layer| layer.is_active_at(effectcraft_time::Tick::from_seconds_f64(1.0))));
-    let project_name = format!("{name}.ecproj");
-    let template_name = format!("{name}.ectemplate");
+    let project_name = format!("{name}.free-effect");
+    let template_name = format!("{name}.free-effect-templatez");
     let source_frame = format!("{name}-source.png");
     let template_frame = format!("{name}-template.png");
     std::fs::write(dir.join(&project_name), project.to_json()).unwrap();
@@ -362,7 +362,7 @@ fn template_instance_preserves_the_partial_final_source_frame() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("build.jsx"), BUILD).unwrap();
-    let built = ok(&dir, &["script", "build.jsx", "--save-as", "base.ecproj"]);
+    let built = ok(&dir, &["script", "build.jsx", "--save-as", "base.free-effect"]);
     assert_eq!(built["output"], "controls: 3", "{built}");
 
     // Establish ordinary instance rendering before testing the final partial source frame.
@@ -408,12 +408,12 @@ fn template_wrapper_preserves_authored_motion_blur() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("motion.jsx"), GEOMETRY_BLUR_BUILD).unwrap();
-    let built = ok(&dir, &["script", "motion.jsx", "--save-as", "moving.ecproj"]);
+    let built = ok(&dir, &["script", "motion.jsx", "--save-as", "moving.free-effect"]);
     assert_eq!(built["ok"], true, "{built}");
 
     // Check the authored switch/key setup, then use an unchanged top-level composition as
     // the production pixel oracle. No expected raster or threshold is synthesized here.
-    let project = effectcraft_engine::project::Project::from_json(&std::fs::read_to_string(dir.join("moving.ecproj")).unwrap()).unwrap();
+    let project = effectcraft_engine::project::Project::from_json(&std::fs::read_to_string(dir.join("moving.free-effect")).unwrap()).unwrap();
     let source = project.find_by_name("Blur Template").unwrap().id;
     let comp = project.comp(source).unwrap();
     assert!(comp.enable_motion_blur);
@@ -421,7 +421,7 @@ fn template_wrapper_preserves_authored_motion_blur() {
     assert_eq!(comp.layers.len(), 1);
     assert!(comp.layers[0].switches.motion_blur);
     assert_eq!(comp.layers[0].props.prop("transform/position").unwrap().keys.len(), 2);
-    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Blur Template","path":"moving.ectemplate"}"#, "moving.ecproj"]);
+    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Blur Template","path":"moving.free-effect-templatez"}"#, "moving.free-effect"]);
     assert_eq!(exported["controls"], 1, "{exported}");
 
     // The positive control disables only the source layer's authored Motion Blur switch.
@@ -430,25 +430,25 @@ fn template_wrapper_preserves_authored_motion_blur() {
         &dir,
         &[
             "run",
-            "moving.ecproj",
+            "moving.free-effect",
             "layer.setSwitch",
             r#"{"comp":"Blur Template","layers":["Mover"],"switch":"motionBlur","value":false}"#,
             "--save-as",
-            "unblurred.ecproj",
+            "unblurred.free-effect",
         ],
     );
-    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Blur Template","path":"unblurred.ectemplate"}"#, "unblurred.ecproj"]);
+    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Blur Template","path":"unblurred.free-effect-templatez"}"#, "unblurred.free-effect"]);
     assert_eq!(exported["controls"], 1, "{exported}");
-    let inputs: Vec<_> = ["moving.ecproj", "moving.ectemplate", "unblurred.ecproj", "unblurred.ectemplate"]
+    let inputs: Vec<_> = ["moving.free-effect", "moving.free-effect-templatez", "unblurred.free-effect", "unblurred.free-effect-templatez"]
         .into_iter()
         .map(|name| (name, std::fs::read(dir.join(name)).unwrap()))
         .collect();
 
-    ok(&dir, &["render-frame", "moving.ecproj", "--comp", "Blur Template", "--time", "0.5", "--transparent", "--out", "direct-blur.png"]);
+    ok(&dir, &["render-frame", "moving.free-effect", "--comp", "Blur Template", "--time", "0.5", "--transparent", "--out", "direct-blur.png"]);
     geometry_blur_assert_inputs(&dir, &inputs);
-    ok(&dir, &["render-frame", "unblurred.ecproj", "--comp", "Blur Template", "--time", "0.5", "--transparent", "--out", "direct-unblurred.png"]);
+    ok(&dir, &["render-frame", "unblurred.free-effect", "--comp", "Blur Template", "--time", "0.5", "--transparent", "--out", "direct-unblurred.png"]);
     geometry_blur_assert_inputs(&dir, &inputs);
-    ok(&dir, &["render-frame", "--template", "unblurred.ectemplate", "--time", "0.5", "--transparent", "--out", "template-unblurred.png"]);
+    ok(&dir, &["render-frame", "--template", "unblurred.free-effect-templatez", "--time", "0.5", "--transparent", "--out", "template-unblurred.png"]);
     geometry_blur_assert_inputs(&dir, &inputs);
     let blurred = image::open(dir.join("direct-blur.png")).unwrap().to_rgba8();
     let unblurred = image::open(dir.join("direct-unblurred.png")).unwrap().to_rgba8();
@@ -462,7 +462,7 @@ fn template_wrapper_preserves_authored_motion_blur() {
     assert_eq!(template_unblurred, unblurred, "an unblurred template preserves its source pixels");
     eprintln!("CLI_TEMPLATE_BLUR_CONTROLS_PASSED source_blur_vs_source_unblurred={authored_blur_difference}");
 
-    ok(&dir, &["render-frame", "--template", "moving.ectemplate", "--time", "0.5", "--transparent", "--out", "template-blur.png"]);
+    ok(&dir, &["render-frame", "--template", "moving.free-effect-templatez", "--time", "0.5", "--transparent", "--out", "template-blur.png"]);
     geometry_blur_assert_inputs(&dir, &inputs);
     let template_blurred = image::open(dir.join("template-blur.png")).unwrap().to_rgba8();
     let differing_pixels = geometry_blur_difference(&template_blurred, &blurred);
@@ -481,22 +481,22 @@ fn template_unknown_control_does_not_replace_extracted_media() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("build.jsx"), BUILD).unwrap();
-    let built = ok(&dir, &["script", "build.jsx", "--save-as", "t.ecproj"]);
+    let built = ok(&dir, &["script", "build.jsx", "--save-as", "t.free-effect"]);
     assert_eq!(built["output"], "controls: 3", "{built}");
 
     // Both PNGs are generated here; the template uses an ordinary file-backed footage layer.
     image::RgbaImage::from_pixel(2, 2, image::Rgba([30, 60, 90, 255])).save(dir.join("source.png")).unwrap();
-    let imported_reply = ok(&dir, &["exec", "file.import", r#"{"paths":["source.png"]}"#, "t.ecproj", "--save"]);
+    let imported_reply = ok(&dir, &["exec", "file.import", r#"{"paths":["source.png"]}"#, "t.free-effect", "--save"]);
     let imported = &imported_reply["result"];
     assert!(imported["errors"].as_array().unwrap().is_empty(), "{imported}");
     let items = imported["items"].as_array().unwrap();
     assert_eq!(items.len(), 1, "{imported}");
     let item = items[0].as_u64().unwrap();
     let params = serde_json::json!({"comp": "Lower Third", "item": item, "position": [8, 8], "time": 0}).to_string();
-    ok(&dir, &["exec", "layer.addItem", &params, "t.ecproj", "--save"]);
-    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"lt.ectemplate"}"#, "t.ecproj"]);
+    ok(&dir, &["exec", "layer.addItem", &params, "t.free-effect", "--save"]);
+    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"lt.free-effect-templatez"}"#, "t.free-effect"]);
     assert_eq!(exported["controls"], 3, "{exported}");
-    let info = ok(&dir, &["exec", "essential.templateInfo", r#"{"path":"lt.ectemplate"}"#, "--empty"]);
+    let info = ok(&dir, &["exec", "essential.templateInfo", r#"{"path":"lt.free-effect-templatez"}"#, "--empty"]);
     let media = info["media"].as_array().unwrap();
     assert_eq!(media.len(), 1, "{info}");
     let files = media[0]["files"].as_array().unwrap();
@@ -510,10 +510,10 @@ fn template_unknown_control_does_not_replace_extracted_media() {
     assert!(extracted.starts_with(&dir));
 
     std::fs::write(dir.join("values.json"), r##"{"Title":"John Smith","Bar Color":"#00c080","bar opacity":50}"##).unwrap();
-    let template_before = std::fs::read(dir.join("lt.ectemplate")).unwrap();
+    let template_before = std::fs::read(dir.join("lt.free-effect-templatez")).unwrap();
     let valid_values_before = std::fs::read(dir.join("values.json")).unwrap();
     let source_before = std::fs::read(dir.join("source.png")).unwrap();
-    ok(&dir, &["render-frame", "--template", "lt.ectemplate", "--values", "values.json", "--time", "1", "--out", "ordinary.png"]);
+    ok(&dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", "values.json", "--time", "1", "--out", "ordinary.png"]);
     let ordinary = image::open(dir.join("ordinary.png")).unwrap().to_rgba8();
     let bar = ordinary.get_pixel(10, 75).0;
     assert!(bar[0] < 15 && (bar[1] as i32 - 96).abs() < 8 && (bar[2] as i32 - 64).abs() < 8, "known control values rendered: {bar:?}");
@@ -523,7 +523,7 @@ fn template_unknown_control_does_not_replace_extracted_media() {
         "embedded footage rendered: {footage:?}"
     );
     assert_eq!(std::fs::read(&extracted).unwrap(), source_before, "ordinary render extracted the declared embedded PNG");
-    assert_eq!(std::fs::read(dir.join("lt.ectemplate")).unwrap(), template_before);
+    assert_eq!(std::fs::read(dir.join("lt.free-effect-templatez")).unwrap(), template_before);
     assert_eq!(std::fs::read(dir.join("values.json")).unwrap(), valid_values_before);
     assert_eq!(std::fs::read(dir.join("source.png")).unwrap(), source_before);
     let ordinary_before = std::fs::read(dir.join("ordinary.png")).unwrap();
@@ -540,10 +540,10 @@ fn template_unknown_control_does_not_replace_extracted_media() {
     // Capture every file before interpreting status/JSON, so a failed command cannot hide a write.
     let result = Command::new(crate::binary())
         .current_dir(&dir)
-        .args(["render-frame", "--template", "lt.ectemplate", "--values", "bad-values.json", "--time", "1", "--out", "failed.png", "--json"])
+        .args(["render-frame", "--template", "lt.free-effect-templatez", "--values", "bad-values.json", "--time", "1", "--out", "failed.png", "--json"])
         .output()
         .unwrap();
-    let template_after = std::fs::read(dir.join("lt.ectemplate")).unwrap();
+    let template_after = std::fs::read(dir.join("lt.free-effect-templatez")).unwrap();
     let valid_values_after = std::fs::read(dir.join("values.json")).unwrap();
     let invalid_values_after = std::fs::read(dir.join("bad-values.json")).unwrap();
     let source_after = std::fs::read(dir.join("source.png")).unwrap();
@@ -581,22 +581,22 @@ fn template_missing_output_does_not_replace_extracted_media() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("build.jsx"), BUILD).unwrap();
-    let built = ok(&dir, &["script", "build.jsx", "--save-as", "t.ecproj"]);
+    let built = ok(&dir, &["script", "build.jsx", "--save-as", "t.free-effect"]);
     assert_eq!(built["output"], "controls: 3", "{built}");
 
     // Both PNGs are generated here; the template uses an ordinary file-backed footage layer.
     image::RgbaImage::from_pixel(2, 2, image::Rgba([30, 60, 90, 255])).save(dir.join("source.png")).unwrap();
-    let imported_reply = ok(&dir, &["exec", "file.import", r#"{"paths":["source.png"]}"#, "t.ecproj", "--save"]);
+    let imported_reply = ok(&dir, &["exec", "file.import", r#"{"paths":["source.png"]}"#, "t.free-effect", "--save"]);
     let imported = &imported_reply["result"];
     assert!(imported["errors"].as_array().unwrap().is_empty(), "{imported}");
     let items = imported["items"].as_array().unwrap();
     assert_eq!(items.len(), 1, "{imported}");
     let item = items[0].as_u64().unwrap();
     let params = serde_json::json!({"comp": "Lower Third", "item": item, "position": [8, 8], "time": 0}).to_string();
-    ok(&dir, &["exec", "layer.addItem", &params, "t.ecproj", "--save"]);
-    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"lt.ectemplate"}"#, "t.ecproj"]);
+    ok(&dir, &["exec", "layer.addItem", &params, "t.free-effect", "--save"]);
+    let exported = ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"lt.free-effect-templatez"}"#, "t.free-effect"]);
     assert_eq!(exported["controls"], 3, "{exported}");
-    let info = ok(&dir, &["exec", "essential.templateInfo", r#"{"path":"lt.ectemplate"}"#, "--empty"]);
+    let info = ok(&dir, &["exec", "essential.templateInfo", r#"{"path":"lt.free-effect-templatez"}"#, "--empty"]);
     let media = info["media"].as_array().unwrap();
     assert_eq!(media.len(), 1, "{info}");
     let files = media[0]["files"].as_array().unwrap();
@@ -610,10 +610,10 @@ fn template_missing_output_does_not_replace_extracted_media() {
     assert!(extracted.starts_with(&dir));
 
     std::fs::write(dir.join("values.json"), r##"{"Title":"John Smith","Bar Color":"#00c080","bar opacity":50}"##).unwrap();
-    let template_before = std::fs::read(dir.join("lt.ectemplate")).unwrap();
+    let template_before = std::fs::read(dir.join("lt.free-effect-templatez")).unwrap();
     let valid_values_before = std::fs::read(dir.join("values.json")).unwrap();
     let source_before = std::fs::read(dir.join("source.png")).unwrap();
-    ok(&dir, &["render-frame", "--template", "lt.ectemplate", "--values", "values.json", "--time", "1", "--out", "ordinary.png"]);
+    ok(&dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", "values.json", "--time", "1", "--out", "ordinary.png"]);
     let ordinary = image::open(dir.join("ordinary.png")).unwrap().to_rgba8();
     let bar = ordinary.get_pixel(10, 75).0;
     assert!(bar[0] < 15 && (bar[1] as i32 - 96).abs() < 8 && (bar[2] as i32 - 64).abs() < 8, "known control values rendered: {bar:?}");
@@ -623,7 +623,7 @@ fn template_missing_output_does_not_replace_extracted_media() {
         "embedded footage rendered: {footage:?}"
     );
     assert_eq!(std::fs::read(&extracted).unwrap(), source_before, "ordinary render extracted the declared embedded PNG");
-    assert_eq!(std::fs::read(dir.join("lt.ectemplate")).unwrap(), template_before);
+    assert_eq!(std::fs::read(dir.join("lt.free-effect-templatez")).unwrap(), template_before);
     assert_eq!(std::fs::read(dir.join("values.json")).unwrap(), valid_values_before);
     assert_eq!(std::fs::read(dir.join("source.png")).unwrap(), source_before);
     let ordinary_before = std::fs::read(dir.join("ordinary.png")).unwrap();
@@ -635,8 +635,8 @@ fn template_missing_output_does_not_replace_extracted_media() {
 
     // Observe writes before interpreting the actual CLI usage exit.
     let result =
-        Command::new(crate::binary()).current_dir(&dir).args(["render", "--template", "lt.ectemplate", "--values", "values.json", "--json"]).output().unwrap();
-    let template_after = std::fs::read(dir.join("lt.ectemplate")).unwrap();
+        Command::new(crate::binary()).current_dir(&dir).args(["render", "--template", "lt.free-effect-templatez", "--values", "values.json", "--json"]).output().unwrap();
+    let template_after = std::fs::read(dir.join("lt.free-effect-templatez")).unwrap();
     let values_after = std::fs::read(dir.join("values.json")).unwrap();
     let source_after = std::fs::read(dir.join("source.png")).unwrap();
     let output_after = std::fs::read(dir.join("ordinary.png")).unwrap();
@@ -668,7 +668,7 @@ fn template_frame_output_cannot_alias_its_template_through_a_hard_link() {
     use std::os::unix::fs::MetadataExt;
 
     let dir = template_output_alias_fixture("hard-linked-template");
-    let input = dir.join("lt.ectemplate");
+    let input = dir.join("lt.free-effect-templatez");
     let output = dir.join("hard-linked-template.png");
     std::fs::hard_link(&input, &output).unwrap();
     let input_metadata = std::fs::metadata(&input).unwrap();
@@ -676,7 +676,7 @@ fn template_frame_output_cannot_alias_its_template_through_a_hard_link() {
     assert_eq!((input_metadata.dev(), input_metadata.ino()), (output_metadata.dev(), output_metadata.ino()), "actual hard-link file identity");
     assert_ne!(input.canonicalize().unwrap(), output.canonicalize().unwrap(), "the hard link has a distinct canonical path");
     let reply = assert_template_output_preserves_inputs(&dir, "hard-linked-template.png");
-    assert_eq!(reply["error"], "--out hard-linked-template.png would overwrite --template lt.ectemplate", "{reply}");
+    assert_eq!(reply["error"], "--out hard-linked-template.png would overwrite --template lt.free-effect-templatez", "{reply}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -699,31 +699,31 @@ fn template_frame_output_cannot_alias_its_values_through_a_hard_link() {
 }
 
 /// A template whose `Clip` control is a Media Replacement showing `source.png` (blue), with
-/// `other.png` (red) beside it to replace it with, exported as `lt.ectemplate` in a fresh `dir`.
+/// `other.png` (red) beside it to replace it with, exported as `lt.free-effect-templatez` in a fresh `dir`.
 fn media_template(case: &str) -> PathBuf {
     let temp_root = std::env::temp_dir().canonicalize().unwrap();
     let dir = temp_root.join(format!("ec-qa-template-{case}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("build.jsx"), BUILD).unwrap();
-    ok(&dir, &["script", "build.jsx", "--save-as", "t.ecproj"]);
+    ok(&dir, &["script", "build.jsx", "--save-as", "t.free-effect"]);
     image::RgbaImage::from_pixel(2, 2, image::Rgba([30, 60, 90, 255])).save(dir.join("source.png")).unwrap();
     image::RgbaImage::from_pixel(2, 2, image::Rgba([200, 20, 40, 255])).save(dir.join("other.png")).unwrap();
-    let imported = ok(&dir, &["exec", "file.import", r#"{"paths":["source.png"]}"#, "t.ecproj", "--save"]);
+    let imported = ok(&dir, &["exec", "file.import", r#"{"paths":["source.png"]}"#, "t.free-effect", "--save"]);
     let item = imported["result"]["items"][0].as_u64().unwrap();
     let params = serde_json::json!({"comp": "Lower Third", "item": item, "position": [8, 8], "time": 0}).to_string();
-    let added = ok(&dir, &["exec", "layer.addItem", &params, "t.ecproj", "--save"]);
+    let added = ok(&dir, &["exec", "layer.addItem", &params, "t.free-effect", "--save"]);
     let layer = added["result"]["layer"].as_u64().unwrap();
     let params = serde_json::json!({"comp": "Lower Third", "layer": layer, "name": "Clip"}).to_string();
-    ok(&dir, &["exec", "essential.addMedia", &params, "t.ecproj", "--save"]);
-    ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"lt.ectemplate"}"#, "t.ecproj"]);
+    ok(&dir, &["exec", "essential.addMedia", &params, "t.free-effect", "--save"]);
+    ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Lower Third","path":"lt.free-effect-templatez"}"#, "t.free-effect"]);
     dir
 }
 
 /// Renders the template's frame with `values` and checks that the control shows `other.png`.
 fn assert_renders_the_replacement(dir: &PathBuf, values: &str) {
     std::fs::write(dir.join("values.json"), values).unwrap();
-    ok(dir, &["render-frame", "--template", "lt.ectemplate", "--values", "values.json", "--time", "1", "--out", "out.png"]);
+    ok(dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", "values.json", "--time", "1", "--out", "out.png"]);
     let px = image::open(dir.join("out.png")).unwrap().to_rgba8().get_pixel(8, 8).0;
     assert!(
         (px[0] as i32 - 200).abs() <= 2 && (px[1] as i32 - 20).abs() <= 2 && (px[2] as i32 - 40).abs() <= 2,
@@ -738,7 +738,7 @@ fn template_values_fill_a_media_replacement_control_with_a_file_path() {
 
     // A control that is not given a path is rejected with a clear message.
     std::fs::write(dir.join("bad.json"), r#"{"Clip":5}"#).unwrap();
-    let (code, reply) = cli(&dir, &["render-frame", "--template", "lt.ectemplate", "--values", "bad.json", "--time", "1", "--out", "bad.png"]);
+    let (code, reply) = cli(&dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", "bad.json", "--time", "1", "--out", "bad.png"]);
     assert_eq!(code, 1, "{reply}");
     assert!(reply["error"].as_str().unwrap().contains("media control"), "{reply}");
     let _ = std::fs::remove_dir_all(&dir);
@@ -768,7 +768,7 @@ fn template_media_control_takes_a_path_object_and_a_name_in_any_case() {
 fn template_media_control_reports_a_path_that_cannot_be_imported() {
     let dir = media_template("media-missing");
     std::fs::write(dir.join("missing.json"), r#"{"Clip":"missing.png"}"#).unwrap();
-    let (code, reply) = cli(&dir, &["render-frame", "--template", "lt.ectemplate", "--values", "missing.json", "--time", "1", "--out", "missing-out.png"]);
+    let (code, reply) = cli(&dir, &["render-frame", "--template", "lt.free-effect-templatez", "--values", "missing.json", "--time", "1", "--out", "missing-out.png"]);
     assert_eq!(code, 1, "{reply}");
     let error = reply["error"].as_str().unwrap();
     assert!(error.contains("control `Clip`: cannot import missing.png"), "{reply}");
@@ -789,16 +789,16 @@ fn template_render_outputs_keep_the_template_composition_name() {
         "bar.property(\"ADBE Transform Group\").property(\"ADBE Position\").expression = '[comp(\"Title Card 2\").numLayers * 80, 65]';\nvar fill =",
     );
     std::fs::write(dir.join("build.jsx"), build).unwrap();
-    let built = ok(&dir, &["script", "build.jsx", "--save-as", "t.ecproj"]);
+    let built = ok(&dir, &["script", "build.jsx", "--save-as", "t.free-effect"]);
     assert_eq!(built["output"], "controls: 3", "{built}");
-    ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Title Card 2","path":"card.ectemplate"}"#, "t.ecproj"]);
-    let template_before = std::fs::read(dir.join("card.ectemplate")).unwrap();
+    ok(&dir, &["exec", "essential.exportTemplate", r#"{"comp":"Title Card 2","path":"card.free-effect-templatez"}"#, "t.free-effect"]);
+    let template_before = std::fs::read(dir.join("card.free-effect-templatez")).unwrap();
     std::fs::write(dir.join("values.json"), r#"{"Title":"John Smith"}"#).unwrap();
 
     for (case, values) in [("defaults", None), ("values", Some("values.json"))] {
         let out = dir.join(case).join("[compName]_[#####].png");
         let mut args =
-            vec!["render", "--template", "card.ectemplate", "--out", out.to_str().unwrap(), "--format", "png", "--start", "1", "--end", "1.0833333333333333"];
+            vec!["render", "--template", "card.free-effect-templatez", "--out", out.to_str().unwrap(), "--format", "png", "--start", "1", "--end", "1.0833333333333333"];
         if let Some(values) = values {
             args.extend(["--values", values]);
         }
@@ -814,6 +814,6 @@ fn template_render_outputs_keep_the_template_composition_name() {
         let bar = frame.get_pixel(300, 75).0;
         assert!(bar[0] > 240 && bar[1] < 15, "{case}: comp(\"Title Card 2\") is the template's composition: {bar:?}");
     }
-    assert_eq!(std::fs::read(dir.join("card.ectemplate")).unwrap(), template_before);
+    assert_eq!(std::fs::read(dir.join("card.free-effect-templatez")).unwrap(), template_before);
     let _ = std::fs::remove_dir_all(&dir);
 }

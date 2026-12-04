@@ -354,7 +354,7 @@ fn rtl_paragraph_carets_run_right_to_left() {
 /// as if they had been set as variations; axes set on the text itself keep their values.
 #[test]
 fn named_instance_sets_the_base_variations() {
-    const FAMILY: &str = "EffectCraft Layout Instance Test";
+    const FAMILY: &str = "Freehold Effect Layout Instance Test";
     fonts::add_font_data(crate::sfnt::test_font::variable(FAMILY, &[("Light", 300.0, None), ("Black", 900.0, None)], true));
     let st =
         |style: &str, variations: Vec<(String, f32)>| TextStyle { family: FAMILY.into(), style: style.into(), size: 50.0, variations, ..Default::default() };

@@ -69,7 +69,7 @@ impl Fixture {
         let mut s = Session::default();
         let writer = Arc::new(Writer::default());
         s.exporter = Some(writer.clone());
-        s.execute("file.saveAs", json!({"path": dir.join("Project.ecproj").to_string_lossy()})).unwrap();
+        s.execute("file.saveAs", json!({"path": dir.join("Project.free-effect").to_string_lossy()})).unwrap();
         Fixture { s, writer, dir }
     }
 
@@ -378,7 +378,7 @@ fn imported_footage_stays_protected_after_the_project_is_reopened() {
     f.comp("Main");
     f.s.execute("renderQueue.add", json!({"format": "png", "output": f.text("plate_[#####].png")})).unwrap();
     f.s.execute("file.save", json!({})).unwrap();
-    f.s.execute("file.open", json!({"path": f.text("Project.ecproj")})).unwrap();
+    f.s.execute("file.open", json!({"path": f.text("Project.free-effect")})).unwrap();
     let error = f.render(json!({})).unwrap_err().to_string();
     assert!(error.contains("plate_00002.png") && error.contains("footage"), "{error}");
     assert_eq!(std::fs::read(&path).unwrap(), original);

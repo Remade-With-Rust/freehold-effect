@@ -52,7 +52,7 @@ pub fn request(method: String, params: JsValue) -> js_sys::Promise {
         let (req, rx) = ControlRequest::new(method.clone(), params.clone());
         let sent = TX.with(|t| t.borrow().as_ref().is_some_and(|tx| tx.send(req).is_ok()));
         if !sent {
-            let _ = reject.call1(&JsValue::NULL, &JsValue::from_str("EffectCraft is not running yet"));
+            let _ = reject.call1(&JsValue::NULL, &JsValue::from_str("Freehold Effect is not running yet"));
             return;
         }
         PENDING.with(|p| p.borrow_mut().push((rx, resolve, reject)));
@@ -72,7 +72,7 @@ pub fn read_file(path: String) -> JsValue {
     crate::files::get(&path).map(|d| js_sys::Uint8Array::from(&d[..]).into()).unwrap_or(JsValue::UNDEFINED)
 }
 
-/// Put bytes into the file table under `/<name>` and open (`.ecproj`) or import them. Resolves
+/// Put bytes into the file table under `/<name>` and open (`.free-effect`) or import them. Resolves
 /// with the table path.
 #[wasm_bindgen(js_name = addFile)]
 pub fn add_file(name: String, data: js_sys::Uint8Array) -> String {
@@ -101,13 +101,13 @@ pub fn info() -> JsValue {
 }
 
 /// Save the project to browser storage without downloading it: `path` (default: its current
-/// path, or `/<project name>.ecproj`). Resolves with `{path, bytes}`.
+/// path, or `/<project name>.free-effect`). Resolves with `{path, bytes}`.
 #[wasm_bindgen(js_name = saveToBrowser)]
 pub fn save_to_browser(path: Option<String>) -> js_sys::Promise {
     js_sys::Promise::new(&mut |resolve, reject| {
         let path = path.clone();
         crate::post(move |app| {
-            let p = path.or_else(|| app.session.path.clone()).unwrap_or_else(|| format!("/{}.ecproj", app.session.project_name()));
+            let p = path.or_else(|| app.session.path.clone()).unwrap_or_else(|| format!("/{}.free-effect", app.session.project_name()));
             let p = if p.starts_with('/') { p } else { format!("/{p}") };
             crate::files::save_quietly(&p);
             match app.session.execute("file.saveAs", json!({"path": p})) {

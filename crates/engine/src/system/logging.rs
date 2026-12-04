@@ -1,5 +1,5 @@
 //! The `log` logger. Records go to standard error and, on the desktop, to a session log that
-//! every launch starts afresh: `Logs/effectcraft.log` in the settings folder, with the two runs
+//! every launch starts afresh: `Logs/freehold-effect.log` in the settings folder, with the two runs
 //! before it kept as `effectcraft.1.log` and `effectcraft.2.log`, so the log of a run that
 //! crashed survives the next start. A launch from the Dock, the Start menu or a launcher has no
 //! terminal, so that file is what a bug report can attach. The last few hundred warnings and
@@ -27,7 +27,7 @@ use std::sync::{Mutex, OnceLock, PoisonError};
 use log::LevelFilter;
 
 /// The session log's name inside the `Logs` folder.
-pub const SESSION_LOG: &str = "effectcraft.log";
+pub const SESSION_LOG: &str = "freehold-effect.log";
 /// How many previous session logs are kept (`effectcraft.1.log` … `effectcraft.<KEEP>.log`).
 pub const KEEP: usize = 2;
 /// The session log stops growing past this size (a runaway warning can't fill the disk).
@@ -202,11 +202,11 @@ pub fn log_dir(config_dir: Option<&Path>) -> PathBuf {
 
 /// Help ▸ Enable Logging's file inside `config_dir` (the settings folder), or the temporary folder.
 pub fn log_path(config_dir: Option<&Path>) -> PathBuf {
-    log_dir(config_dir).join("EffectCraft Log.txt")
+    log_dir(config_dir).join("Freehold Effect Log.txt")
 }
 
 fn numbered(dir: &Path, n: usize) -> PathBuf {
-    if n == 0 { dir.join(SESSION_LOG) } else { dir.join(format!("effectcraft.{n}.log")) }
+    if n == 0 { dir.join(SESSION_LOG) } else { dir.join(format!("freehold-effect.{n}.log")) }
 }
 
 /// Shift the previous session logs up one (`.log` → `.1.log` → … → `.<KEEP>.log`, the oldest
@@ -231,7 +231,7 @@ fn create_session_file(path: &Path) -> std::io::Result<File> {
 }
 
 /// Rotate the session logs in `dir` (the `Logs` folder, see [`log_dir`]) and write records to
-/// a fresh `effectcraft.log` there, first the ones logged so far; returns its path.
+/// a fresh `freehold-effect.log` there, first the ones logged so far; returns its path.
 pub fn attach_session_log(dir: &Path) -> Result<PathBuf, String> {
     attach_session_log_with_header(dir, "")
 }
@@ -465,9 +465,9 @@ mod tests {
             std::fs::write(&path, format!("run {run}")).unwrap();
         }
         assert_eq!(read(&dir.join(SESSION_LOG)), "run 4");
-        assert_eq!(read(&dir.join("effectcraft.1.log")), "run 3");
-        assert_eq!(read(&dir.join("effectcraft.2.log")), "run 2");
-        assert!(!dir.join("effectcraft.3.log").exists(), "only {KEEP} old logs are kept");
+        assert_eq!(read(&dir.join("freehold-effect.1.log")), "run 3");
+        assert_eq!(read(&dir.join("freehold-effect.2.log")), "run 2");
+        assert!(!dir.join("freehold-effect.3.log").exists(), "only {KEEP} old logs are kept");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

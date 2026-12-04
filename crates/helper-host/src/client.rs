@@ -378,6 +378,11 @@ impl Helper {
     }
 
     fn spawn(&self) -> Result<Conn, String> {
+        // Freehold: no helper program starts while plug-ins are off (FH-21); each start is counted.
+        if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Plugins) {
+            return Err(effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Plugins));
+        }
+        effectcraft_project::freehold::run::note_ran(effectcraft_project::freehold::run::Switch::Plugins);
         {
             let mut r = lock(&self.restarts);
             r.retain(|t| t.elapsed() < Duration::from_secs(60));
@@ -481,7 +486,7 @@ impl Helper {
             }
             Ok(Reply::Hello { version, .. }) => {
                 c.stop();
-                return Err(format!("the helper speaks protocol {version}; this EffectCraft speaks {PROTOCOL_VERSION}"));
+                return Err(format!("the helper speaks protocol {version}; this Freehold Effect speaks {PROTOCOL_VERSION}"));
             }
             Ok(Reply::Error { message }) => {
                 c.stop();

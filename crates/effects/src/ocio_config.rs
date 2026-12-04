@@ -884,11 +884,11 @@ fn resolve(src: &str, dir: &Path, search: &[String]) -> Option<PathBuf> {
     }
     let p = Path::new(src);
     if p.is_absolute() {
-        return p.exists().then(|| p.to_path_buf());
+        return crate::freehold_files::exists(p).then(|| p.to_path_buf());
     }
     let mut dirs: Vec<PathBuf> = search.iter().map(|s| dir.join(s)).collect();
     dirs.push(dir.to_path_buf());
-    dirs.into_iter().map(|d| d.join(src)).find(|c| c.exists())
+    dirs.into_iter().map(|d| d.join(src)).find(|c| crate::freehold_files::exists(c))
 }
 
 // ---------------------------------------------------------------- the config
@@ -1358,7 +1358,7 @@ pub fn load_config(src: &str) -> Result<Arc<Config>, String> {
         Config::parse(src, Path::new("."))
     } else {
         let p = Path::new(t);
-        std::fs::read_to_string(p).map_err(|e| format!("{t}: {e}")).and_then(|text| Config::parse(&text, p.parent().unwrap_or(Path::new("."))))
+        crate::freehold_files::read_text_io(p).map_err(|e| format!("{t}: {e}")).and_then(|text| Config::parse(&text, p.parent().unwrap_or(Path::new("."))))
     }
     .map(Arc::new);
     if let Ok(mut m) = cache.lock() {

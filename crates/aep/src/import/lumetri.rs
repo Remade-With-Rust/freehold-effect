@@ -628,7 +628,7 @@ pub(crate) fn import_lumetri(fx: &AepEffect<'_, '_>, params: &[EffectParam<'_, '
         let why = if sec == Section::HslSecondary && switch_on(68) {
             "has no key colour picked (After Effects applies it to nothing)"
         } else {
-            "is switched off (EffectCraft's Lumetri has no section switch)"
+            "is switched off (Freehold Effect's Lumetri has no section switch)"
         };
         col.lose(LossCategory::Effects, format!("{here}: section {} {why}, its values are not imported: {}", sec.name(), list.join(", ")));
     }
@@ -641,7 +641,7 @@ pub(crate) fn import_lumetri(fx: &AepEffect<'_, '_>, params: &[EffectParam<'_, '
             let name = name.map(|n| format!(" '{n}'")).unwrap_or_default();
             col.lose(
                 LossCategory::Effects,
-                format!("{here}: the {what}{name} is not imported (the LUT file is not in the project; EffectCraft's {what} stays None)"),
+                format!("{here}: the {what}{name} is not imported (the LUT file is not in the project; Freehold Effect's {what} stays None)"),
             );
         }
     }

@@ -264,11 +264,11 @@ mod tests {
             moved_candidates("/new/p", "/old/p/shots/a.mov"),
             ["/new/p/old/p/shots/a.mov", "/new/p/p/shots/a.mov", "/new/p/shots/a.mov", "/new/p/a.mov"]
         );
-        assert_eq!(project_dir("/x/y/p.ecproj").as_deref(), Some("/x/y"));
-        assert_eq!(project_dir("p.ecproj"), None);
+        assert_eq!(project_dir("/x/y/p.free-effect").as_deref(), Some("/x/y"));
+        assert_eq!(project_dir("p.free-effect"), None);
         // Windows paths keep their separator, and a UNC share its `\\`.
-        assert_eq!(project_dir("C:\\Work\\Job\\p.ecproj").as_deref(), Some("C:\\Work\\Job"));
-        assert_eq!(project_dir("\\\\server\\share\\Job\\p.ecproj").as_deref(), Some("\\\\server\\share\\Job"));
+        assert_eq!(project_dir("C:\\Work\\Job\\p.free-effect").as_deref(), Some("C:\\Work\\Job"));
+        assert_eq!(project_dir("\\\\server\\share\\Job\\p.free-effect").as_deref(), Some("\\\\server\\share\\Job"));
         assert_eq!(moved_candidates("\\\\server\\share\\Job", "D:\\Old\\Job\\shots\\a.png")[2], "\\\\server\\share\\Job\\shots\\a.png");
         // Hostile input doesn't panic.
         for (a, b) in [("", ""), ("/", "/"), ("x", ""), ("\\\\", "//"), ("/a", "/a/b/c")] {

@@ -41,11 +41,24 @@ impl BridgeClient {
             .next()
             .ok_or_else(|| Error::Bridge(format!("cannot resolve {}", self.addr)))?;
         let s = TcpStream::connect_timeout(&sa, Duration::from_secs(5))
-            .map_err(|e| Error::Bridge(format!("cannot connect to {} ({e}); start the app with `effectcraft --control <port>`", self.addr)))?;
+            .map_err(|e| Error::Bridge(format!("cannot connect to {} ({e}); start the app with `freehold-effect --control <port>`", self.addr)))?;
         s.set_read_timeout(Some(READ_TIMEOUT)).ok();
         s.set_nodelay(true).ok();
         let r = s.try_clone().map_err(|e| Error::Bridge(e.to_string()))?;
-        Ok((BufReader::new(r), s))
+        let mut reader = BufReader::new(r);
+        let mut s = s;
+        // Freehold: the control channel's handshake, when a token is known for this address (only on
+        // this machine: the address is loopback). Without one, the app refuses the first request.
+        if let Ok(token) = effectcraft_engine::control_auth::client_token(&self.addr) {
+            writeln!(s, "{}", effectcraft_engine::control_auth::auth_line(0, &token)).and_then(|()| s.flush()).map_err(|e| Error::Bridge(e.to_string()))?;
+            let mut reply = String::new();
+            reader.read_line(&mut reply).map_err(|e| Error::Bridge(e.to_string()))?;
+            let v: Value = serde_json::from_str(reply.trim()).unwrap_or(Value::Null);
+            if v.get("ok").and_then(Value::as_bool) != Some(true) {
+                return Err(Error::Bridge(format!("the app refused the control token: {}", v.get("error").and_then(Value::as_str).unwrap_or("authentication required"))));
+            }
+        }
+        Ok((reader, s))
     }
 
     /// Call a control method; returns the reply's `result`, or the app's `error` as [`Error::App`].

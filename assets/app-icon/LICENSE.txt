@@ -1,13 +1,9 @@
-EffectCraft app icon (effectcraft.svg, effectcraft-small.svg and every file derived from them in
-this directory: effectcraft-1024.png, effectcraft-macos-512.png, effectcraft.icns, effectcraft.ico,
-hicolor/), and the web favicon apps/effectcraft-web/web/favicon.svg.
+Freehold app icons
 
-Original artwork made for this project by the project owner in ArtCraft, then vectorised (no
-third-party material). Licensed like the rest of EffectCraft, under either of
+Copyright (c) 2026 The Freehold authors
 
-  * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
-  * MIT license (https://opensource.org/licenses/MIT)
+Licensed under either of the MIT licence or the Apache License, Version 2.0, at your option, the
+same terms as the source code of this repository (see LICENSE-MIT and LICENSE-APACHE at the
+repository root).
 
-at your option.
-
-Regenerate the derived files with packaging/icons.sh.
+These icons replace the creature artwork the upstream project shipped.

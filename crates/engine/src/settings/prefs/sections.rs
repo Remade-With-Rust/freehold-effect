@@ -68,7 +68,7 @@ page!(ProjectPrefs {
     /// Open a template project for File ▸ New ▸ New Project.
     use_template: bool = false,
     template_path: String = String::new(),
-    /// Write `.ecproj` files as compact JSON on one line (smaller, faster to save and open). Off:
+    /// Write `.free-effect` files as compact JSON on one line (smaller, faster to save and open). Off:
     /// indented, one value per line, so they read and diff cleanly in version control.
     compact_project_files: bool = false,
 });
@@ -266,6 +266,10 @@ page!(Scripting {
     allow_scripts_write_files: bool = false,
     warn_executing_files: bool = true,
     enable_js_debugger: bool = false,
+    // Freehold (FH-21): what runs on its own, off until a person turns it on (crate::freehold_run).
+    run_expressions: bool = false,
+    load_plugins: bool = false,
+    run_startup_scripts: bool = false,
     editor_font_size: u32 = 13,
     syntax_highlighting: bool = true,
     line_numbers: bool = true,
@@ -284,6 +288,9 @@ impl Scripting {
         self.allow_scripts_write_files == other.allow_scripts_write_files
             && self.warn_executing_files == other.warn_executing_files
             && self.enable_js_debugger == other.enable_js_debugger
+            && self.run_expressions == other.run_expressions
+            && self.load_plugins == other.load_plugins
+            && self.run_startup_scripts == other.run_startup_scripts
     }
 
     /// Take `from`'s Application Scripting settings (see [`Scripting::same_permissions`]).
@@ -291,6 +298,9 @@ impl Scripting {
         self.allow_scripts_write_files = from.allow_scripts_write_files;
         self.warn_executing_files = from.warn_executing_files;
         self.enable_js_debugger = from.enable_js_debugger;
+        self.run_expressions = from.run_expressions;
+        self.load_plugins = from.load_plugins;
+        self.run_startup_scripts = from.run_startup_scripts;
     }
 }
 

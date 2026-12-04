@@ -214,7 +214,7 @@ mod tests {
         let clip = dir.join("media").join("ec-relative-clip.png");
         std::fs::write(&clip, b"x").unwrap();
         let mut s = session_with(&["media/ec-relative-clip.png", "/nonexistent/ec/abs.png", "media/ec-relative-gone.png"]);
-        let path = dir.join("p.ecproj");
+        let path = dir.join("p.free-effect");
         s.execute("file.saveAs", json!({"path": path.to_string_lossy()})).unwrap();
         let mut o = Session::default();
         o.execute("file.open", json!({"path": path.to_string_lossy()})).unwrap();
@@ -222,7 +222,8 @@ mod tests {
             o.project.items.values().filter_map(|i| if let ItemKind::Footage(f) = &i.kind { Some(f.path.clone()) } else { None }).collect();
         paths.sort();
         // `Path` equality compares components, so `/` and `\` spell the same file on Windows.
-        let abs = crate::doc_path::resolve("/nonexistent/ec/abs.png", path.to_str()).unwrap();
+        // Freehold: saved by file name, so it is looked for (and held in memory) beside the project
+        let abs = dir.join("abs.png");
         let gone = dir.join("media").join("ec-relative-gone.png");
         let mut expected = [abs.to_str().unwrap(), clip.to_str().unwrap(), gone.to_str().unwrap()];
         expected.sort();
@@ -244,7 +245,19 @@ mod tests {
         std::fs::write(d.join("Job/shots/a.png"), b"x").unwrap();
         // Saved on another machine: the footage sat next to the project in /Users/x/Job.
         let mut s = session_with(&["/Users/x/Job/shots/a.png", "/Users/x/elsewhere/b.png"]);
-        let path = d.join("Job").join("p.ecproj");
+        // Freehold: Save stores file names now; a project saved on another machine by upstream (or an
+        // earlier Freehold build) holds the absolute paths, so that is the file this test writes
+        struct Upstream(String);
+        impl crate::Services for Upstream {
+            fn read_file(&self, p: &str) -> std::io::Result<Vec<u8>> {
+                std::fs::read(p)
+            }
+            fn write_file(&self, p: &str, _: &[u8]) -> std::io::Result<()> {
+                std::fs::write(p, &self.0)
+            }
+        }
+        s.services = std::sync::Arc::new(Upstream(s.project.to_file_json().unwrap()));
+        let path = d.join("Job").join("p.free-effect");
         s.execute("file.saveAs", json!({"path": path.to_string_lossy()})).unwrap();
         let mut o = Session::default();
         o.execute("file.open", json!({"path": path.to_string_lossy()})).unwrap();
@@ -285,7 +298,7 @@ mod tests {
     #[test]
     fn open_starts_the_check_when_asked() {
         let mut s = session_with(&["/nonexistent/ec/a.mov"]);
-        let path = std::env::temp_dir().join(format!("ec-footage-open-{}.ecproj", std::process::id()));
+        let path = std::env::temp_dir().join(format!("ec-footage-open-{}.free-effect", std::process::id()));
         s.execute("file.saveAs", json!({"path": path.to_string_lossy()})).unwrap();
         let mut o = Session { check_footage_on_open: true, ..Default::default() };
         o.execute("file.open", json!({"path": path.to_string_lossy()})).unwrap();

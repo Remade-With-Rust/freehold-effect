@@ -171,7 +171,7 @@ fn essential_graphics_scripting_hooks() {
     // Export (behind the file-write preference).
     let dir = std::env::temp_dir().join(format!("ec-mogrt-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
-    let path = dir.join("lower.ectemplate");
+    let path = dir.join("lower.free-effect-templatez");
     let export = format!(
         "var card = null; for (var i = 1; i <= app.project.numItems; i++) if (app.project.item(i).name === 'Card') card = app.project.item(i); card.exportAsMotionGraphicsTemplate(false, {:?})",
         path.to_string_lossy()

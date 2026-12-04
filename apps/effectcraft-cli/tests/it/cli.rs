@@ -79,7 +79,7 @@ fn exec_list_covers_every_engine_command() {
 
 #[test]
 fn exec_set_get_with_saved_project() {
-    let proj = tmp("edit.ecproj");
+    let proj = tmp("edit.free-effect");
     let p = proj.to_str().unwrap();
     let v = ok_json(&["exec", "comp.new", "--params", r#"{"name":"Main","width":320,"height":180,"duration":3}"#, "--empty", "--save-as", p]);
     assert_eq!(v["saved"], p);
@@ -114,7 +114,7 @@ fn exec_set_get_with_saved_project() {
 /// Effects scripting), the way `props --json` lists its `options`.
 #[test]
 fn props_lists_enum_labels() {
-    let proj = tmp("enum-labels.ecproj");
+    let proj = tmp("enum-labels.free-effect");
     let p = proj.to_str().unwrap();
     let anim = r#"{"layer":"t","properties":["opacity"]}"#;
     ok_json(&[
@@ -145,7 +145,7 @@ fn lock_test_project(tag: &str) -> (PathBuf, String) {
     let dir = tmp(&format!("lock-{tag}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let proj = dir.join("p.ecproj").to_str().unwrap().to_string();
+    let proj = dir.join("p.free-effect").to_str().unwrap().to_string();
     ok_json(&["exec", "project.newFolder", r#"{"name":"start"}"#, "--empty", "--save-as", &proj]);
     (dir, proj)
 }
@@ -208,7 +208,7 @@ fn parallel_saves_keep_every_edit() {
 fn a_save_in_place_waits_for_the_lock_then_edits_the_latest_project() {
     let (dir, proj) = lock_test_project("wait");
     for save in [&["--save"][..], &["--save-as", proj.as_str()]] {
-        let held = hold_lock(&dir, "p.ecproj");
+        let held = hold_lock(&dir, "p.free-effect");
         let before = std::fs::read(&proj).unwrap();
         let params = json!({"name": format!("waited-{}", save.len())}).to_string();
         let args = [&["exec", "project.newFolder", &params, "--project", &proj][..], save].concat();
@@ -233,10 +233,10 @@ fn a_save_in_place_waits_for_the_lock_then_edits_the_latest_project() {
 #[test]
 fn a_symlinked_project_keeps_its_lock_after_a_save() {
     let (dir, proj) = lock_test_project("symlink");
-    let link = dir.join("link.ecproj");
+    let link = dir.join("link.free-effect");
     std::os::unix::fs::symlink(&proj, &link).unwrap();
     for name in [r#"{"name":"first"}"#, r#"{"name":"second"}"#] {
-        let held = hold_lock(&dir, "link.ecproj");
+        let held = hold_lock(&dir, "link.free-effect");
         let mut child = start_waiting_run(&["exec", "project.newFolder", name, "--project", link.to_str().unwrap(), "--save"]);
         drop(held);
         assert!(child.wait().unwrap().success(), "{name}");
@@ -247,8 +247,8 @@ fn a_symlinked_project_keeps_its_lock_after_a_save() {
 #[test]
 fn runs_that_do_not_save_in_place_ignore_the_lock() {
     let (dir, proj) = lock_test_project("ignore");
-    let other = dir.join("other.ecproj").to_str().unwrap().to_string();
-    let _held = hold_lock(&dir, "p.ecproj");
+    let other = dir.join("other.free-effect").to_str().unwrap().to_string();
+    let _held = hold_lock(&dir, "p.free-effect");
     let params = r#"{"name":"copy-only"}"#;
     let cases: [&[&str]; 3] = [
         &["info", "--project", &proj],
@@ -278,8 +278,8 @@ fn runs_that_do_not_save_in_place_ignore_the_lock() {
 #[test]
 fn a_missing_project_gets_no_lock_file_and_keeps_its_error() {
     let (dir, _) = lock_test_project("missing");
-    let gone = dir.join("gone.ecproj").to_str().unwrap().to_string();
-    let other = dir.join("other.ecproj").to_str().unwrap().to_string();
+    let gone = dir.join("gone.free-effect").to_str().unwrap().to_string();
+    let other = dir.join("other.free-effect").to_str().unwrap().to_string();
     // what opening it says, after the `effectcraft-cli <subcommand>: ` prefix
     let error = |args: &[&str]| {
         let out = bin().args(args).output().unwrap();
@@ -288,14 +288,14 @@ fn a_missing_project_gets_no_lock_file_and_keeps_its_error() {
         stderr.split_once(": ").map(|(_, e)| e.to_string()).unwrap_or(stderr)
     };
     let plain = error(&["info", "--project", &gone]);
-    assert!(plain.contains("gone.ecproj"), "{plain}");
+    assert!(plain.contains("gone.free-effect"), "{plain}");
     // saving in place, saving elsewhere, or not saving: the error is the one opening gives
     for save in [&["--save"][..], &["--save-as", gone.as_str()], &["--save-as", other.as_str()], &[]] {
         let args = [&["exec", "project.newFolder", r#"{"name":"copy-only"}"#, "--project", &gone][..], save].concat();
         assert_eq!(error(&args), plain, "{save:?}");
     }
-    assert!(!dir.join(".gone.ecproj.lock").exists());
-    assert!(!dir.join("other.ecproj").exists());
+    assert!(!dir.join(".gone.free-effect.lock").exists());
+    assert!(!dir.join("other.free-effect").exists());
     // a project with --bridge stays a usage error
     assert_eq!(bin().args(["exec", "project.newFolder", "--bridge", "9877", "--project", &gone, "--save"]).output().unwrap().status.code(), Some(2));
     let _ = std::fs::remove_dir_all(&dir);
@@ -305,7 +305,7 @@ fn a_missing_project_gets_no_lock_file_and_keeps_its_error() {
 /// than a Windows command line (32 767 characters, os error 206) still runs.
 #[test]
 fn run_reads_arguments_from_a_file() {
-    let proj = tmp("args-file.ecproj");
+    let proj = tmp("args-file.free-effect");
     let p = proj.to_str().unwrap();
     let mut lines = vec!["comp.new".to_string(), json!({"name": "A", "width": 64, "height": 64}).to_string()];
     for i in 0..400 {
@@ -441,7 +441,7 @@ fn unknown_options_are_usage_errors() {
     for (args, named) in [
         (&["exec", "comp.new", "--bogus", "--empty", "--json"][..], "`--bogus`"),
         (&["render-frame", "--bogusflag", "--out", o, "--json"], "`--bogusflag`"),
-        (&["exec", "comp.new", "--empty", "--saveas", "z.ecproj", "--json"], "`--saveas`"),
+        (&["exec", "comp.new", "--empty", "--saveas", "z.free-effect", "--json"], "`--saveas`"),
     ] {
         let out = bin().args(args).output().unwrap();
         let err = String::from_utf8_lossy(&out.stderr);
@@ -451,7 +451,7 @@ fn unknown_options_are_usage_errors() {
     }
     assert!(!png.exists(), "render-frame didn't render");
     // `--transparent` (silently ignored before) keeps the frame's alpha.
-    let proj = tmp("transparent.ecproj");
+    let proj = tmp("transparent.free-effect");
     let p = proj.to_str().unwrap();
     ok_json(&["run", "comp.new", r#"{"name":"T","width":32,"height":32}"#, "layer.newSolid", r#"{"width":8,"height":8}"#, "--empty", "--save-as", p]);
     for (flag, alpha) in [(None, 255), (Some("--transparent"), 0)] {
@@ -479,7 +479,7 @@ fn non_unicode_arguments_are_usage_errors() {
 /// still does its work and exits 0, without a panic (#167).
 #[test]
 fn a_closed_stdout_is_not_a_crash() {
-    let proj = tmp("closed-stdout.ecproj");
+    let proj = tmp("closed-stdout.free-effect");
     let p = proj.to_str().unwrap();
     for args in [&["info", "--json"][..], &["exec", "--list"], &["run", "comp.new", r#"{"name":"Piped"}"#, "project.summary", "--empty", "--save-as", p]] {
         let mut child = bin().args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
@@ -521,7 +521,7 @@ fn mcp_over_stdio() {
     assert!(out.status.success());
     let replies: Vec<Value> = String::from_utf8(out.stdout).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
     assert_eq!(replies.len(), 4, "one reply per request, none for the notification");
-    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "effectcraft");
+    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "freehold-effect");
     assert!(replies[1]["result"]["tools"].as_array().unwrap().len() >= 13);
     assert_eq!(replies[2]["result"]["isError"], false, "{}", replies[2]);
     assert_eq!(replies[3]["result"]["content"][0]["type"], "image");
@@ -529,7 +529,7 @@ fn mcp_over_stdio() {
 
 #[test]
 fn script_file_and_eval() {
-    let proj = tmp("scripted.ecproj");
+    let proj = tmp("scripted.free-effect");
     let p = proj.to_str().unwrap();
     let jsx = tmp("build.jsx");
     std::fs::write(
@@ -577,7 +577,7 @@ fn render_out_is_relative_to_the_working_directory() {
     // current_dir resolves aliases such as macOS /var -> /private/var.
     let root = canonical(&root).unwrap();
     let (proj, elsewhere) = (root.join("proj"), root.join("elsewhere"));
-    let project = proj.join("x.ecproj");
+    let project = proj.join("x.free-effect");
     let p = project.to_str().unwrap();
     ok_json(&[
         "run",
@@ -601,7 +601,7 @@ fn render_out_is_relative_to_the_working_directory() {
         PathBuf::from(v["rendered"][0]["output"].as_str().unwrap())
     };
     // A path that already names the project folder is not doubled.
-    let done = render(&root, "proj/x.ecproj", "proj/out/d.gif");
+    let done = render(&root, "proj/x.free-effect", "proj/out/d.gif");
     assert_eq!(done, root.join("proj/out/d.gif"));
     assert!(done.exists() && !proj.join("proj").exists());
     // Another working directory: the file lands there, not beside the project.
@@ -624,7 +624,7 @@ fn render_frame_never_writes_over_footage_or_the_project() {
     let root = tmp("render-frame-overwrite");
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
-    let (clip, project) = (root.join("clip.png"), root.join("p.ecproj"));
+    let (clip, project) = (root.join("clip.png"), root.join("p.free-effect"));
     let (c, p) = (clip.to_str().unwrap(), project.to_str().unwrap());
     // A real PNG to import: a frame of the demo project.
     ok_json(&["render-frame", "--max-side", "64", "--out", c]);
@@ -655,7 +655,7 @@ fn render_refuses_two_items_on_one_file() {
     std::fs::create_dir_all(&root).unwrap();
     let out = root.join("clash.mp4");
     std::fs::write(&out, b"EARLIER").unwrap();
-    let project = root.join("p.ecproj");
+    let project = root.join("p.free-effect");
     let p = project.to_str().unwrap();
     let add = json!({"output": out.to_str().unwrap()}).to_string();
     ok_json(&[
@@ -757,13 +757,13 @@ fn mcp_autosave_survives_kill_and_restart_without_touching_desktop_settings() {
     // The instructions carry the auto-save state as JSON, where a Windows path's backslashes
     // are escaped.
     assert!(init["instructions"].as_str().unwrap().contains(&Value::from(path).to_string()));
-    assert_eq!(init["_meta"]["effectcraftAutoSave"]["previousSessions"][0]["autosave"], path);
+    assert_eq!(init["_meta"]["freehold-effect.autoSave"]["previousSessions"][0]["autosave"], path);
     restarted.tool("open_project", json!({"path":path}));
     let comp = restarted.tool("get_comp", json!({"comp":"Survives restart"}));
     assert_eq!(comp["layers"].as_array().unwrap().len(), 1);
     let layer = restarted.tool("get_layer", json!({"layer":"#1"}));
     assert!(layer.to_string().contains("Unsaved title"), "{layer}");
-    restarted.tool("save_project", json!({"path":config.join("Recovered.ecproj")}));
+    restarted.tool("save_project", json!({"path":config.join("Recovered.free-effect")}));
     restarted.eof();
     assert_eq!(std::fs::read_to_string(config.join("prefs.json")).unwrap(), prefs);
     assert_eq!(std::fs::read_to_string(config.join("shortcuts.json")).unwrap(), "{}");
@@ -774,7 +774,7 @@ fn mcp_autosave_survives_kill_and_restart_without_touching_desktop_settings() {
 #[test]
 fn mcp_autosave_eof_preserves_titled_edits_without_overwriting_project() {
     let config = mcp_config("mcp-eof");
-    let original = config.join("Original.ecproj");
+    let original = config.join("Original.free-effect");
     let mut first = McpChild::start(&config, true);
     first.tool("execute_command", json!({"command":"comp.new","params":{"name":"Original"}}));
     first.tool("save_project", json!({"path":original}));
@@ -850,7 +850,7 @@ fn a_failed_render_under_run_and_exec_exits_1() {
     std::fs::write(&blocker, "x").unwrap();
     let out = blocker.join("out.gif");
     let add = json!({"comp": "T", "format": "gif", "output": out.to_str().unwrap()}).to_string();
-    let project = root.join("q.ecproj");
+    let project = root.join("q.free-effect");
     let steps = ["comp.new", r#"{"name":"T","width":16,"height":16,"duration":0.1}"#, "layer.newSolid", "{}", "renderQueue.add", &add];
     ok_json(&[&["run", "--empty", "--save-as", project.to_str().unwrap()][..], &steps[..]].concat());
 
@@ -874,7 +874,7 @@ fn a_partly_protected_queue_exits_1_under_render_run_and_exec() {
     let source = root.join("source_00000.png");
     image::RgbaImage::from_pixel(4, 4, image::Rgba([40, 80, 120, 255])).save(&source).unwrap();
     let original = std::fs::read(&source).unwrap();
-    let project = root.join("q.ecproj");
+    let project = root.join("q.free-effect");
     let good = root.join("good.gif");
     let import = json!({"paths": [source]}).to_string();
     let blocked = json!({"format": "png", "output": root.join("source_[#####].png")}).to_string();
@@ -913,7 +913,7 @@ fn render_bitrate_applies_to_vp9_webm() {
     let root = tmp("webm-bitrate");
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
-    let project = root.join("x.ecproj");
+    let project = root.join("x.free-effect");
     let p = project.to_str().unwrap();
     ok_json(&[
         "run",
@@ -1058,8 +1058,8 @@ fn render_empty_does_not_load_the_demo() {
     let root = tmp("render-empty");
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
-    let project = root.join("control.ecproj");
-    let template = root.join("control.ectemplate");
+    let project = root.join("control.free-effect");
+    let template = root.join("control.free-effect-templatez");
     let project_path = project.to_str().unwrap();
     let template_path = template.to_str().unwrap();
     let build = r#"
@@ -1187,7 +1187,7 @@ fn render_exr_compression_and_depth() {
     let root = tmp("render-exr-options");
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
-    let project = root.join("x.ecproj");
+    let project = root.join("x.free-effect");
     let p = project.to_str().unwrap();
     ok_json(&[
         "run",

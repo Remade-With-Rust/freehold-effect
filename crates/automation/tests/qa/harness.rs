@@ -23,7 +23,7 @@ impl Qa {
         std::fs::create_dir_all(&dir).unwrap();
         let mut qa = Qa { mcp: McpServer::new(Backend::headless(effectcraft_host::session())), next_id: 0, dir };
         let init = qa.rpc("initialize", json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "qa", "version": "0"}}));
-        assert_eq!(init["serverInfo"]["name"], "effectcraft");
+        assert_eq!(init["serverInfo"]["name"], "freehold-effect");
         qa
     }
 
