@@ -965,7 +965,15 @@ fn bench_roto_runs_on_a_users_clip() {
             1 => "a.jpg".into(),
             _ => format!("f{f:03}"),
         };
-        img.save(frames.join(format!("{stem}.{extension}"))).unwrap();
+        let path = frames.join(format!("{stem}.{extension}"));
+        if extension == "jpg" {
+            // rusty_jpeg writes the JPEG frame: `image`'s JPEG codec is not built.
+            let mut out = Vec::new();
+            rusty_jpeg::encode::Encoder::new(&mut out, 90).encode(img.as_raw(), w as u16, h as u16, rusty_jpeg::encode::ColorType::Rgb).unwrap();
+            std::fs::write(path, out).unwrap();
+        } else {
+            img.save(path).unwrap();
+        }
         mask.save(masks.join(format!("{stem}.png"))).unwrap();
     }
     let (f, m) = (frames.to_str().unwrap(), masks.to_str().unwrap());

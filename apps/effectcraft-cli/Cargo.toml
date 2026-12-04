@@ -36,3 +36,5 @@ cpu-time = "1"
 [dev-dependencies]
 # Rendered PNGs read back with image's own PNG decoder (an independent check).
 image = { workspace = true, features = ["png"] }
+# The JPEG frame in a test clip, written with rusty_jpeg (image's JPEG codec is not built).
+rusty_jpeg = { workspace = true }
